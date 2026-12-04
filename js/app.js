@@ -74,8 +74,9 @@
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
     if (themeButton) {
-      themeButton.textContent = theme === 'dark' ? 'Light' : 'Dark';
+      themeButton.innerHTML = `<svg class="icon"><use href="#i-${theme === 'dark' ? 'sun' : 'moon'}"/></svg>`;
       themeButton.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      themeButton.title = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
     }
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.content = theme === 'dark' ? '#11151c' : '#f5f7fb';
@@ -94,7 +95,12 @@
   }
   fullscreenButton?.addEventListener('click', toggleFullscreen);
   document.addEventListener('fullscreenchange', () => {
-    if (fullscreenButton) fullscreenButton.setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen');
+    if (fullscreenButton) {
+      const active = Boolean(document.fullscreenElement);
+      fullscreenButton.innerHTML = `<svg class="icon"><use href="#i-${active ? 'minimize' : 'expand'}"/></svg>`;
+      fullscreenButton.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
+      fullscreenButton.title = active ? 'Exit fullscreen' : 'Enter fullscreen';
+    }
   });
 
   // ---------- Rendering blocks ----------
@@ -241,17 +247,18 @@
     const T = TYPE[type];
     const f = libState[type];
     view.innerHTML = `
-      <header class="page-head">
-        <div><p class="eyebrow">Library</p><h1>${T.plural}</h1></div>
-        <button class="btn btn-ghost" data-action="new-item" data-type="${type}">${icon('plus')}<span>New</span></button>
+      <header class="page-head library-head">
+        <div><p class="eyebrow">YOUR LIBRARY</p><h1>${T.plural}</h1><p class="library-subtitle">${type === 'script' ? 'Find the right words for every moment on stage.' : 'Your saved lines, ready when the moment needs them.'}</p></div>
+        <button class="btn btn-primary library-add" data-action="new-item" data-type="${type}">${icon('plus')}<span>Add ${T.label}</span></button>
       </header>
-      ${searchBox('libSearch', `Search ${T.plural.toLowerCase()}…`, f.q)}
-      <div class="chips" role="group" aria-label="Category">
+      <div class="library-search">${searchBox('libSearch', `Search ${T.plural.toLowerCase()}…`, f.q)}</div>
+      <div class="library-filter-label">BROWSE BY CATEGORY</div>
+      <div class="chips library-chips" role="group" aria-label="Category">
         ${['All', ...T.cats].map(c => `<button class="chip${c === f.cat ? ' active' : ''}" data-action="filter-cat" data-type="${type}" data-value="${esc(c)}" aria-pressed="${c === f.cat}">${esc(c)}</button>`).join('')}
       </div>
-      <div class="filters">
-        ${type === 'script' ? `<select class="select" data-filter="event" aria-label="Event">${options(['All', ...EVENT_TYPES], f.event).replace('>All<', '>All events<')}</select>` : ''}
-        <select class="select" data-filter="lang" aria-label="Language">${options(['All', ...LANGUAGES], f.lang).replace('>All<', '>All languages<')}</select>
+      <div class="filters library-filters">
+        ${type === 'script' ? `<label class="filter-field"><span>EVENT</span><select class="select" data-filter="event" aria-label="Event">${options(['All', ...EVENT_TYPES], f.event).replace('>All<', '>All events<')}</select></label>` : ''}
+        <label class="filter-field"><span>LANGUAGE</span><select class="select" data-filter="lang" aria-label="Language">${options(['All', ...LANGUAGES], f.lang).replace('>All<', '>All languages<')}</select></label>
       </div>
       <div id="libList"></div>`;
 
