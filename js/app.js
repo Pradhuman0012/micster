@@ -68,6 +68,35 @@
     Store.touch(id);
   }
 
+  // ---------- Display preferences ----------
+  const themeButton = $('#themeToggle');
+  const fullscreenButton = $('#fullscreenToggle');
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    if (themeButton) {
+      themeButton.textContent = theme === 'dark' ? 'Light' : 'Dark';
+      themeButton.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.content = theme === 'dark' ? '#11151c' : '#f5f7fb';
+  }
+  applyTheme(Store.pref('theme') || 'light');
+  themeButton?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    Store.setPref('theme', next);
+    applyTheme(next);
+  });
+  async function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      else await document.exitFullscreen();
+    } catch { toast('Fullscreen is not available in this browser'); }
+  }
+  fullscreenButton?.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', () => {
+    if (fullscreenButton) fullscreenButton.setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen');
+  });
+
   // ---------- Rendering blocks ----------
   const queues = {}; // list key -> ordered ids, used to open Live Mode with prev/next
 
@@ -616,6 +645,30 @@
     Store.setPref('fontSize', size);
     applyFont();
   }
+
+  // Pinch gestures adjust reading font size without browser page zoom.
+  let pinchStartDistance = null;
+  let pinchLastStep = 0;
+  const touchDistance = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  $('#liveStage').addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      pinchStartDistance = touchDistance(e.touches[0], e.touches[1]);
+      pinchLastStep = 0;
+    }
+  }, { passive: true });
+  $('#liveStage').addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 2 || pinchStartDistance == null) return;
+    e.preventDefault();
+    const delta = touchDistance(e.touches[0], e.touches[1]) - pinchStartDistance;
+    const step = Math.trunc(delta / 18);
+    if (step !== pinchLastStep) {
+      fontBy(Math.max(-6, Math.min(6, step - pinchLastStep)) * 2);
+      pinchLastStep = step;
+    }
+  }, { passive: false });
+  $('#liveStage').addEventListener('touchend', (e) => {
+    if (e.touches.length < 2) { pinchStartDistance = null; pinchLastStep = 0; }
+  }, { passive: true });
 
   // Swipe left/right to move between items
   let touchStart = null;
