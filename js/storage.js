@@ -6,8 +6,7 @@ const Store = (() => {
     favs: 'micster.favs',
     recent: 'micster.recent',
     events: 'micster.events',
-    prefs: 'micster.prefs',
-    seeded: 'micster.seeded'
+    prefs: 'micster.prefs'
   };
 
   const read = (key, fallback) => {
@@ -21,55 +20,37 @@ const Store = (() => {
     catch (e) { console.warn('MICSTER: could not save', key, e); }
   };
 
+  // First run: seed the library. After that the user owns every entry.
   let items = read(K.items, null);
-  let events = read(K.events, []);
-  let favs = read(K.favs, []);
-  let recent = read(K.recent, []);
-  let prefs = { fontSize: 30, ...read(K.prefs, {}) };
-  let seeded = read(K.seeded, null);
-
-  // Seed merging: every built-in entry is added once. Later edits and deletions
-  // belong to the user, and new built-ins from app updates still show up.
-  if (!Array.isArray(items)) { items = []; seeded = []; }
-  else if (!Array.isArray(seeded)) {
-    // Library saved by v1 (before seed tracking): its ids are s01–s21 and h01–h20
-    const n = (p, count) => Array.from({ length: count }, (_, i) => p + String(i + 1).padStart(2, '0'));
-    seeded = [...n('s', 21), ...n('h', 20)];
-  }
-  const has = (list, id) => list.some(x => x.id === id);
-  const freshItems = [...SCRIPT_DATA, ...SHAYARI_DATA, ...EVENT_SEED.items].filter(i => !seeded.includes(i.id) && !has(items, i.id));
-  const freshEvents = EVENT_SEED.events.filter(e => !seeded.includes(e.id) && !has(events, e.id));
-  items = [...items, ...freshItems];
-  events = [...freshEvents, ...events];
-  // After merging, every built-in id has been offered once; a later delete stays deleted
-  seeded = [...SCRIPT_DATA, ...SHAYARI_DATA, ...EVENT_SEED.items, ...EVENT_SEED.events].map(x => x.id);
-  write(K.items, items); write(K.seeded, seeded);
-
-  // Event shape v3: anchors + a separate opening. Older events had the opening as the first run-order item.
-  events = events.map(e => {
-    // v4: events can belong to a wedding (its functions: Haldi, Mehndi, Sangeet…) and have a start time
-    const seed = EVENT_SEED.events.find(x => x.id === e.id);
-    const ev = { anchors: [], opening: null, notes: '', time: '', wedding: (seed && seed.wedding) || '', ...e, items: Array.isArray(e.items) ? e.items : [], done: Array.isArray(e.done) ? e.done : [] };
-    if (e.opening === undefined && ev.items.length) {
-      const first = items.find(i => i.id === ev.items[0]);
-      if (first && first.category === 'Opening & Welcome') { ev.opening = first.id; ev.items = ev.items.slice(1); }
+  if (!Array.isArray(items)) {
+    items = [...SCRIPT_DATA, ...SHAYARI_DATA];
+    write(K.items, items);
+  } else {
+    // Remove only the old built-in shayari seed entries. User-created entries
+    // are marked custom by saveItem() and must remain untouched.
+    const removedIds = new Set(
+      items
+        .filter(item => item.type === 'shayari' && !item.custom)
+        .map(item => item.id)
+    );
+    if (removedIds.size) {
+      items = items.filter(item => !removedIds.has(item.id));
+      write(K.items, items);
     }
-    return ev;
-  });
-  write(K.events, events);
+  }
+  let favs = read(K.favs, []).filter(id => items.some(item => item.id === id));
+  let recent = read(K.recent, []).filter(id => items.some(item => item.id === id));
+  let events = read(K.events, []).map(event => ({
+    ...event,
+    items: (event.items || []).filter(id => items.some(item => item.id === id))
+  }));
+  let prefs = { fontSize: 30, ...read(K.prefs, {}) };
 
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-  // Backup import: keep only known fields, as strings, so a bad file can't break the app
-  const ITEM_FIELDS = ['id', 'type', 'title', 'content', 'category', 'event', 'language', 'tone', 'performers', 'song', 'eventId', 'kind'];
-  const EVENT_FIELDS = ['id', 'name', 'type', 'date', 'time', 'wedding', 'venue', 'notes', 'opening'];
-  const pick = (obj, fields) => Object.fromEntries(fields.filter(f => obj[f] != null).map(f => [f, String(obj[f])]));
-  const strList = (a) => Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
-  const saveAll = () => {
-    write(K.items, items); write(K.favs, favs); write(K.recent, recent); write(K.events, events);
-  };
-
   return {
+    uid,
+
     // Items (scripts + shayari)
     items: (type) => type ? items.filter(i => i.type === type) : items.slice(),
     get: (id) => items.find(i => i.id === id),
@@ -87,8 +68,8 @@ const Store = (() => {
       items = items.filter(i => i.id !== id);
       favs = favs.filter(f => f !== id);
       recent = recent.filter(r => r !== id);
-      events = events.map(e => ({ ...e, opening: e.opening === id ? null : e.opening, items: e.items.filter(x => x !== id) }));
-      saveAll();
+      events = events.map(e => ({ ...e, items: e.items.filter(x => x !== id) }));
+      write(K.items, items); write(K.favs, favs); write(K.recent, recent); write(K.events, events);
     },
 
     // Favourites
@@ -121,35 +102,15 @@ const Store = (() => {
       return ev.id;
     },
     deleteEvent(id) {
-      // The event's own scripts go with it; library entries stay
-      const own = new Set(items.filter(i => i.eventId === id).map(i => i.id));
-      items = items.filter(i => !own.has(i.id));
-      favs = favs.filter(f => !own.has(f));
-      recent = recent.filter(r => !own.has(r));
       events = events.filter(e => e.id !== id);
-      saveAll();
+      write(K.events, events);
     },
 
     // Preferences
     pref: (key) => prefs[key],
     setPref(key, value) { prefs[key] = value; write(K.prefs, prefs); },
 
-    // Backup
-    exportData: () => ({ app: 'MICSTER', version: 3, exportedAt: new Date().toISOString(), items, events, favs, prefs, seeded }),
-    importData(data) {
-      if (!data || !Array.isArray(data.items) || !Array.isArray(data.events)) throw new Error('Not a MICSTER backup');
-      items = data.items.filter(i => i && i.id && i.title && i.content)
-        .map(i => ({ ...pick(i, ITEM_FIELDS), type: i.type === 'shayari' ? 'shayari' : 'script', ...(i.custom ? { custom: true } : {}) }));
-      events = data.events.filter(e => e && e.id && e.name)
-        .map(e => ({ ...pick(e, EVENT_FIELDS), anchors: strList(e.anchors), items: strList(e.items), done: strList(e.done) }));
-      favs = strList(data.favs);
-      recent = [];
-      seeded = strList(data.seeded);
-      saveAll();
-      write(K.seeded, seeded);
-    },
-
-    // Wipe everything back to the built-in content
+    // Wipe everything back to the built-in library
     reset() {
       Object.values(K).forEach(k => { try { localStorage.removeItem(k); } catch {} });
       location.reload();
