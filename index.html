@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09090a">
+  <meta name="description" content="MICSTER — the professional companion for wedding anchors, emcees and event hosts. Your Stage. Your Words. Your Moment.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MICSTER">
+  <title>MICSTER — Anchoring Companion</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="./js/theme.js"></script>
+</head>
+<body>
+  <!-- Icon sprite -->
+  <svg width="0" height="0" class="sprite" aria-hidden="true">
+    <defs>
+      <linearGradient id="logoGold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f1dcae"/><stop offset=".55" stop-color="#d1ae6c"/><stop offset="1" stop-color="#a8823f"/>
+      </linearGradient>
+      <symbol id="i-logo" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="22.5" fill="none" stroke="url(#logoGold)" stroke-width="1.5"/>
+        <rect x="19" y="10" width="10" height="18" rx="5" fill="url(#logoGold)"/>
+        <path d="M15 23.5a9 9 0 0 0 18 0M24 32.5V37M19.5 37h9" fill="none" stroke="url(#logoGold)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M10.5 19.5a14 14 0 0 0 0 9M37.5 19.5a14 14 0 0 1 0 9" fill="none" stroke="url(#logoGold)" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+      </symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+      <symbol id="i-script" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></symbol>
+      <symbol id="i-quote" viewBox="0 0 24 24"><path d="M10 7H6a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h3v1a3 3 0 0 1-3 3M20 7h-4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h3v1a3 3 0 0 1-3 3"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+      <symbol id="i-listplus" viewBox="0 0 24 24"><path d="M4 6h11M4 12h11M4 18h7M18 14v6M15 17h6"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+      <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 20h16"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app">
+    <nav class="nav" aria-label="Main">
+      <a class="nav-brand" href="#home" aria-label="MICSTER home">
+        <svg class="logo" viewBox="0 0 48 48"><use href="#i-logo"/></svg><span class="wordmark">MICSTER</span>
+      </a>
+      <a class="nav-link" href="#home" data-nav="home"><svg class="icon"><use href="#i-home"/></svg><span data-t="nav.home">Home</span></a>
+      <a class="nav-link" href="#list" data-nav="list"><svg class="icon"><use href="#i-list"/></svg><span data-t="nav.list">List</span></a>
+      <a class="nav-link" href="#events" data-nav="events"><svg class="icon"><use href="#i-calendar"/></svg><span data-t="nav.events">My Events</span></a>
+      <a class="nav-link" href="#scripts" data-nav="scripts"><svg class="icon"><use href="#i-script"/></svg><span data-t="nav.scripts">Scripts</span></a>
+      <a class="nav-link" href="#shayari" data-nav="shayari"><svg class="icon"><use href="#i-quote"/></svg><span data-t="nav.shayari">Shayari</span></a>
+      <a class="nav-link nav-desktop" href="#admin" data-nav="admin"><svg class="icon"><use href="#i-gear"/></svg><span data-t="nav.admin">Admin</span></a>
+      <button class="nav-link nav-theme" data-action="toggle-theme" data-label="1"></button>
+    </nav>
+
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+
+  <!-- Live Hosting Mode -->
+  <section id="live" class="live" hidden aria-label="Live Hosting Mode" role="dialog" aria-modal="true">
+    <header class="live-bar">
+      <button class="live-btn" data-action="live-close" data-t-label="live.exit"><svg class="icon"><use href="#i-x"/></svg></button>
+      <div class="live-info">
+        <button id="liveCounter" class="live-counter" data-action="live-sheet" data-t-label="live.open"></button>
+        <span id="liveTimer" class="live-timer" aria-live="off"></span>
+        <span id="liveAwake" class="live-awake" hidden><svg class="icon"><use href="#i-sun"/></svg><span data-t="live.awake">Screen awake</span></span>
+      </div>
+      <div class="live-size">
+        <button class="live-btn live-notes-btn" id="liveNotesBtn" data-action="live-notes" data-t-label="live.notes"><svg class="icon"><use href="#i-edit"/></svg></button>
+        <button class="live-btn" data-action="font-down" data-t-label="live.smaller"><svg class="icon"><use href="#i-minus"/></svg></button>
+        <button class="live-btn" data-action="font-up" data-t-label="live.larger"><svg class="icon"><use href="#i-plus"/></svg></button>
+      </div>
+    </header>
+    <div id="liveView" class="live-view"></div>
+
+    <article id="liveStage" class="live-stage">
+      <button id="liveResume" class="live-resume" data-action="live-resume" hidden><svg class="icon"><use href="#i-left"/></svg><span data-t="live.backToScript">Back to script</span></button>
+      <p id="liveCategory" class="live-category"></p>
+      <h2 id="liveTitle" class="live-title"></h2>
+      <div id="liveMeta" class="live-meta"></div>
+      <div id="liveText" class="live-text"></div>
+    </article>
+
+    <p id="liveNext" class="live-next"></p>
+    <footer class="live-controls">
+      <button class="live-nav" data-action="live-prev" data-t-label="live.prev"><svg class="icon"><use href="#i-left"/></svg><span data-t="live.prev">Prev</span></button>
+      <button class="live-btn" data-action="live-copy" data-t-label="live.copy"><svg class="icon"><use href="#i-copy"/></svg></button>
+      <button class="live-btn" data-action="live-shayari" data-t-label="live.quick"><svg class="icon"><use href="#i-quote"/></svg></button>
+      <button class="live-btn" id="liveFav" data-action="live-fav" data-t-label="live.fav" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button>
+      <button class="live-nav live-next-btn" data-action="live-next" data-t-label="live.next"><span data-t="live.next">Next</span><svg class="icon"><use href="#i-right"/></svg></button>
+    </footer>
+  </section>
+
+  <!-- Bottom sheet for forms and pickers -->
+  <dialog id="sheet" class="sheet"></dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p class="noscript">MICSTER needs JavaScript enabled to run.</p></noscript>
+
+  <script src="./js/i18n.js"></script>
+  <script src="./js/translit.js"></script>
+  <script src="./js/scripts.js"></script>
+  <script src="./js/shayari.js"></script>
+  <script src="./js/events.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
