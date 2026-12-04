@@ -9,6 +9,7 @@
   "theme_color": "#f5f7fb",
   "description": "A practical companion for anchors and event hosts.",
   "icons": [
+    {"src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
   ]
 }

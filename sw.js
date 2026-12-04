@@ -1,5 +1,5 @@
-const CACHE = 'micster-shell-v1';
-const CORE = ['./', './index.html', './css/style.css', './js/app.js', './js/scripts.js', './js/shayari.js', './js/storage.js', './assets/icon.svg', './manifest.webmanifest'];
+const CACHE = 'micster-shell-v2';
+const CORE = ['./', './index.html', './css/style.css', './js/app.js', './js/scripts.js', './js/shayari.js', './js/storage.js', './assets/icon.svg', './assets/icon-192.png', './manifest.webmanifest'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', event => {
