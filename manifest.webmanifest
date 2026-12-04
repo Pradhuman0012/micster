@@ -1,0 +1,14 @@
+{
+  "name": "MICSTER - Anchoring Companion",
+  "short_name": "MICSTER",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f7fb",
+  "theme_color": "#f5f7fb",
+  "description": "A practical companion for anchors and event hosts.",
+  "icons": [
+    {"src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
