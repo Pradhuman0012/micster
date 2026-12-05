@@ -42,10 +42,19 @@ const Store = (() => {
   write(K.seeded, SEEDS.map(s => s.id));
   let favs = read(K.favs, []).filter(id => items.some(item => item.id === id));
   let recent = read(K.recent, []).filter(id => items.some(item => item.id === id));
-  let events = read(K.events, []).map(event => ({
-    ...event,
-    items: (event.items || []).filter(id => items.some(item => item.id === id))
-  }));
+  // Events saved by older versions: anchors were a list, and the opening sat outside the run order
+  let events = read(K.events, []).filter(e => e && e.id).map(event => {
+    const ids = Array.isArray(event.items) ? event.items : [];
+    const withOpening = event.opening && !ids.includes(event.opening) ? [event.opening, ...ids] : ids;
+    return {
+      ...event,
+      name: event.name || event.wedding || 'Untitled event',
+      anchors: Array.isArray(event.anchors) ? event.anchors.join(', ') : typeof event.anchors === 'string' ? event.anchors : '',
+      done: Array.isArray(event.done) ? event.done : [],
+      items: withOpening.filter(id => items.some(item => item.id === id))
+    };
+  });
+  write(K.events, events);
   let prefs = { fontSize: 30, ...read(K.prefs, {}) };
 
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
