@@ -1,5 +1,5 @@
 /* MICSTER service worker: works offline, but always tries the network first so a new deploy shows up on the next open. */
-const CACHE = 'micster-shell-v4';
+const CACHE = 'micster-shell-v6';
 const CORE = ['./', './index.html', './css/style.css', './js/theme.js', './js/app.js', './js/scripts.js', './js/shayari.js', './js/storage.js',
   './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png', './manifest.webmanifest'];
 

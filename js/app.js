@@ -31,6 +31,39 @@
     'Outro': 'Thank-you and wrap-up lines…',
     'Break / Note': 'Cue for DJ, photographer, food, timing…'
   };
+  // Co-anchors: names on the event, who reads each item, and "Name:" lines inside a script
+  const ANCHOR_COLORS = ['#5b8cff', '#ff6fa8', '#2fbf8f', '#f0a33a'];
+  const anchorsOf = (ev) => ev && ev.anchors ? [...new Set(ev.anchors.split(/[,،\/&]+/).map(n => n.trim()).filter(Boolean))].slice(0, 4) : [];
+  const meOf = (ev) => { const a = anchorsOf(ev); return a.includes(ev.me) ? ev.me : a[0]; };
+  const whoOf = (ev, id) => { const w = ev && ev.assign && ev.assign[id]; return w === 'Both' || anchorsOf(ev).includes(w) ? w : null; };
+  const colorOf = (ev, who) => who === 'Both' || !who ? 'var(--gold)' : ANCHOR_COLORS[anchorsOf(ev).indexOf(who)] || 'var(--gold)';
+  const BOTH_WORDS = ['both', 'dono', 'donon', 'दोनों', 'all'];
+  function speakerOf(ev, prefix) {
+    const p = prefix.trim().toLowerCase();
+    if (BOTH_WORDS.includes(p)) return 'Both';
+    const names = anchorsOf(ev);
+    const exact = names.find(n => n.toLowerCase() === p);
+    if (exact) return exact;
+    const starts = names.filter(n => n.toLowerCase().startsWith(p));
+    return starts.length === 1 ? starts[0] : null;
+  }
+  // Split text into blocks by speaker. Lines with no "Name:" keep the previous speaker.
+  function speakerBlocks(ev, text, who = null) {
+    const blocks = [];
+    text.split('\n').forEach(line => {
+      const m = line.match(/^\s*([^:：\n]{1,20}?)\s*[:：]\s*(.*)$/);
+      const w = m && speakerOf(ev, m[1]);
+      if (w) { who = w; blocks.push({ who, text: m[2] }); return; }
+      const last = blocks[blocks.length - 1];
+      if (last && last.who === who) last.text += '\n' + line;
+      else blocks.push({ who, text: line });
+    });
+    return blocks.filter(b => b.text.trim()).map(b => ({ ...b, text: b.text.trim() }));
+  }
+  const whoBadge = (ev, id) => {
+    const w = whoOf(ev, id);
+    return w ? `<span class="who-dot" style="--c:${colorOf(ev, w)}">${esc(w)}</span>` : '';
+  };
   const kindOf = (it) => SEGMENTS[it.category] ? `★ ${esc(it.category)}` : `${TYPE[it.type].label} · ${esc(it.category)}`;
   const TYPE = {
     script: { label: 'Script', plural: 'Scripts', cats: [...SCRIPT_CATEGORIES, ...Object.keys(SEGMENTS)], icon: 'script' },
@@ -185,7 +218,6 @@
     const h = new Date().getHours();
     const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
     const scripts = Store.items('script');
-    const recent = Store.recent().slice(0, 4);
     const favs = Store.favs().slice(0, 4);
     const events = Store.events();
 
@@ -219,12 +251,6 @@
                 <span>${esc(e)}</span><small>${plural(scripts.filter(s => s.event === e).length, 'script')}</small>
               </button>`).join('')}
           </div>
-        </section>
-
-        <section class="section">
-          <h2 class="section-title">Recently used</h2>
-          ${recent.length ? list('recent', recent, row)
-            : `<p class="hint">Scripts you read or copy will show up here.</p>`}
         </section>
 
         <section class="section">
@@ -275,9 +301,14 @@
         <button class="btn btn-primary library-add" data-action="new-item" data-type="${type}">${icon('plus')}<span>Add ${T.label}</span></button>
       </header>
       <div class="library-search">${searchBox('libSearch', `Search ${T.plural.toLowerCase()}…`, f.q)}</div>
-      <div class="library-filter-label">BROWSE BY CATEGORY</div>
-      <div class="chips library-chips" role="group" aria-label="Category">
-        ${['All', ...T.cats.filter(c => !SEGMENTS[c] || Store.items(type).some(i => i.category === c))].map(c => `<button class="chip${c === f.cat ? ' active' : ''}" data-action="filter-cat" data-type="${type}" data-value="${esc(c)}" aria-pressed="${c === f.cat}">${esc(c)}</button>`).join('')}
+      <div class="library-filter-label">CHOOSE A CATEGORY</div>
+      <div class="cat-grid" role="group" aria-label="Category">
+        ${['All', ...T.cats].map(c => {
+          const n = c === 'All' ? Store.items(type).length : Store.items(type).filter(i => i.category === c).length;
+          if (!n && SEGMENTS[c]) return '';
+          return `<button class="cat-box${c === f.cat ? ' active' : ''}" data-action="filter-cat" data-type="${type}" data-value="${esc(c)}" aria-pressed="${c === f.cat}">
+            <strong>${esc(c === 'All' ? `All ${T.plural.toLowerCase()}` : c.replace(/ Shayari$/, ''))}</strong><small>${n}</small></button>`;
+        }).join('')}
       </div>
       <div class="filters library-filters">
         ${type === 'script' ? `<label class="filter-field"><span>EVENT</span><select class="select" data-filter="event" aria-label="Event">${options(['All', ...EVENT_TYPES], f.event).replace('>All<', '>All events<')}</select></label>` : ''}
@@ -363,6 +394,11 @@
         <h1>${esc(ev.name)}</h1>
         <p class="muted">${[fmtDate(ev.date), ev.venue].filter(Boolean).map(esc).join(' · ') || 'No date set'}</p>
         ${ev.notes ? `<p class="notes">${esc(ev.notes)}</p>` : ''}
+        ${anchorsOf(ev).length > 1 ? `
+        <div class="anchors">
+          <span>I'm reading as</span>
+          ${anchorsOf(ev).map(n => `<button class="anchor-chip${n === meOf(ev) ? ' on' : ''}" style="--c:${colorOf(ev, n)}" data-action="set-me" data-id="${ev.id}" data-value="${esc(n)}" aria-pressed="${n === meOf(ev)}">${esc(n)}</button>`).join('')}
+        </div>` : ''}
       </header>
 
       ${items.length ? `
@@ -376,6 +412,7 @@
       <div class="btn-row">
         <button class="btn btn-ghost" data-action="edit-event" data-id="${ev.id}">${icon('edit')}<span>Edit</span></button>
         <button class="btn btn-ghost" data-action="quick-shayari">${icon('quote')}<span>Shayari</span></button>
+        <button class="btn btn-ghost" data-action="share-event" data-id="${ev.id}" ${items.length ? '' : 'disabled'}>${icon('copy')}<span>Share</span></button>
         <button class="btn btn-ghost danger" data-action="delete-event" data-id="${ev.id}" aria-label="Delete event">${icon('trash')}</button>
       </div>
 
@@ -399,6 +436,7 @@
               <strong>${i + 1}. ${esc(it.title)}</strong>
               <small>${kindOf(it)}</small>
             </button>
+            ${anchorsOf(ev).length > 1 ? (() => { const w = whoOf(ev, it.id); return `<button class="who${w ? '' : ' empty'}" style="--c:${colorOf(ev, w)}" data-action="cycle-who" data-id="${ev.id}" data-value="${it.id}" aria-label="Who reads this">${w ? esc(w) : 'Who?'}</button>`; })() : ''}
             ${i === next && !d ? '<span class="now-tag">Now</span>' : ''}
             <button class="icon-btn sm" data-action="row-menu" data-id="${ev.id}" data-index="${i}" aria-label="More options">⋯</button>
           </li>`;
@@ -544,7 +582,8 @@
         <label class="field"><span>Title</span>
           <input name="title" required maxlength="120" value="${esc(it.title)}" placeholder="e.g. Grand couple entry"></label>
         <label class="field"><span>${T.label}</span>
-          <textarea name="content" required rows="9" placeholder="Write it exactly as you will say it…">${esc(it.content)}</textarea></label>
+          <textarea name="content" required rows="9" placeholder="Write it exactly as you will say it…">${esc(it.content)}</textarea>
+          <small class="field-hint">Two anchors? Start a line with the name — <b>Shruti:</b> … or <b>Both:</b> … Each anchor's lines get their own colour on stage.</small></label>
         <div class="field-grid">
           <label class="field"><span>Category</span><select name="category" class="select">${options(T.cats, it.category)}</select></label>
           <label class="field"><span>Event</span><select name="event" class="select">${options(['All Events', ...EVENT_TYPES], it.event)}</select></label>
@@ -589,10 +628,36 @@
           <label class="field"><span>Date</span><input name="date" type="date" value="${esc(ev.date)}"></label>
         </div>
         <label class="field"><span>Venue</span><input name="venue" maxlength="80" value="${esc(ev.venue)}" placeholder="Optional"></label>
+        <label class="field"><span>Anchors <small class="muted">(if more than one)</small></span><input name="anchors" maxlength="80" value="${esc(ev.anchors || '')}" placeholder="e.g. Pradhuman, Shruti"></label>
         <label class="field"><span>Notes</span><textarea name="notes" rows="3" placeholder="Names to remember, timings, cues…">${esc(ev.notes)}</textarea></label>
         <p class="form-error" hidden>Please give the event a name.</p>
         <div class="sheet-foot"><button type="submit" class="btn btn-primary grow">${id ? 'Save changes' : 'Create event'}</button></div>
       </form>`);
+  }
+
+  // The whole run order as plain text, with each anchor's name — for WhatsApp etc.
+  function eventText(ev) {
+    const duo = anchorsOf(ev).length > 1;
+    const head = [`*${ev.name}*`, [fmtDate(ev.date), ev.venue].filter(Boolean).join(' · '),
+      duo ? `Anchors: ${anchorsOf(ev).join(', ')}` : ''].filter(Boolean).join('\n');
+    const body = ev.items.map(Store.get).filter(Boolean).map((it, i) => {
+      const who = whoOf(ev, it.id);
+      const text = duo
+        ? speakerBlocks(ev, it.content, who).map(b => b.who && b.who !== who ? `${b.who}: ${b.text}` : b.text).join('\n')
+        : it.content;
+      return `*${i + 1}. ${it.title}*${who ? ` — ${who}` : ''}\n${text}`;
+    });
+    return [head, ...body].join('\n\n');
+  }
+  async function shareEvent(evId) {
+    const ev = Store.getEvent(evId);
+    if (!ev) return;
+    const text = eventText(ev);
+    if (navigator.share) {
+      try { await navigator.share({ title: ev.name, text }); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    copyText(text);
   }
 
   function openHostSheet() {
@@ -783,9 +848,23 @@
     const inter = !!live.interlude;
     $('#liveCounter').innerHTML = `${inter ? 'Shayari' : `${live.index + 1} / ${n}`} ${icon('down')}`;
     $('#liveResume').hidden = !inter;
-    $('#liveCategory').textContent = SEGMENTS[it.category] ? it.category : `${TYPE[it.type].label} · ${it.category}`;
+    const ev = live.evId && Store.getEvent(live.evId);
+    const duo = anchorsOf(ev).length > 1;
+    const who = inter ? null : whoOf(ev, it.id);
+    $('#liveCategory').innerHTML = (who ? `<span class="who-dot" style="--c:${colorOf(ev, who)}">${esc(who)}</span>` : '') +
+      esc(SEGMENTS[it.category] ? it.category : `${TYPE[it.type].label} · ${it.category}`);
     $('#liveTitle').textContent = it.title;
-    $('#liveText').textContent = it.content;
+    const solo = duo && Store.pref('solo');
+    const me = meOf(ev);
+    $('#liveSolo').hidden = !duo;
+    $('#liveSolo').textContent = solo ? `Only ${me}` : 'All anchors';
+    $('#liveSolo').classList.toggle('on', !!solo);
+    $('#liveText').innerHTML = duo
+      ? speakerBlocks(ev, it.content, who).map(b => {
+          const mine = !b.who || b.who === 'Both' || b.who === me;
+          return `<p class="say${solo && !mine ? ' other' : ''}" style="--c:${colorOf(ev, b.who)}">${b.who ? `<span class="say-who">${esc(b.who)}</span>` : ''}${esc(b.text)}</p>`;
+        }).join('')
+      : esc(it.content);
     const next = Store.get(live.queue[live.index + 1]);
     $('#liveNext').textContent = inter ? `Back to — ${main.title}` : next ? `Up next — ${next.title}` : 'End of list';
     $('[data-action="live-prev"]', liveEl).disabled = !inter && live.index === 0;
@@ -831,7 +910,7 @@
           <li class="run-row${d ? ' done' : ''}${now ? ' now' : ''}">
             <button class="run-main" data-action="live-jump" data-index="${i}">
               <strong>${d ? '✓ ' : ''}${i + 1}. ${esc(it.title)}</strong>
-              <small>${kindOf(it)}</small>
+              <small>${whoBadge(evNow, id)}${kindOf(it)}</small>
             </button>
             ${now ? '<span class="now-tag">Now</span>' : i > live.index + 1 ? `<button class="btn btn-ghost btn-sm" data-action="live-up-next" data-index="${i}">Next</button>` : ''}
           </li>`;
@@ -966,11 +1045,12 @@
     },
     'filter-cat'(el, id, value) {
       libState[el.dataset.type].cat = value;
-      $$('.chip', el.parentElement).forEach(c => {
+      $$('.cat-box', el.parentElement).forEach(c => {
         c.classList.toggle('active', c === el);
         c.setAttribute('aria-pressed', c === el);
       });
       drawLibrary(el.dataset.type);
+      $('#libList').scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
     'browse-event'(el, id, value) {
       Object.assign(libState.script, { event: value, cat: 'All', q: '' });
@@ -1004,6 +1084,22 @@
       closeSheet();
       rerender();
     },
+    'set-me'(el, evId, name) {
+      const ev = Store.getEvent(evId);
+      if (ev) { Store.saveEvent({ ...ev, me: name }); rerender(); }
+    },
+    'cycle-who'(el, evId, itemId) {
+      const ev = Store.getEvent(evId);
+      if (!ev) return;
+      const order = [null, ...anchorsOf(ev), 'Both'];
+      const nextWho = order[(order.indexOf(whoOf(ev, itemId)) + 1) % order.length];
+      const assign = { ...(ev.assign || {}) };
+      if (nextWho) assign[itemId] = nextWho; else delete assign[itemId];
+      Store.saveEvent({ ...ev, assign });
+      rerender();
+    },
+    'live-solo'() { Store.setPref('solo', !Store.pref('solo')); renderLive(); },
+    'share-event'(el, evId) { shareEvent(evId); },
     'toggle-done'(el, evId, itemId) {
       const ev = Store.getEvent(evId);
       if (!ev) return;

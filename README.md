@@ -51,3 +51,10 @@ Use the top-right controls to switch light/dark theme or enter browser fullscree
 Scripts ship as a starter library. Shayari ships with two samples per category; add your own from the Shayari tab. Built-ins you edit or delete stay that way.
 
 The service worker is network-first: online you always get the latest deploy, offline the last cached copy opens.
+
+## Two anchors
+- Put both names in the event's **Anchors** field (e.g. `Pradhuman, Shruti`). On each phone, pick **I'm reading as** on the event page.
+- Tap the **Who?** tag on a run-order row to cycle: first anchor → second → Both → none.
+- Inside a script, start a line with a name to split it: `Shruti: …`, `P: …` (a unique first letter works), `Both: …`. Lines without a name keep the last speaker.
+- In Live Mode each anchor's lines show in their own colour. Tap **All anchors / Only <you>** under the counter to dim the other anchor's lines.
+- **Share** on the event page sends the whole run order as text (WhatsApp etc.), or copies it where sharing isn't available.
