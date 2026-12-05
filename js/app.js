@@ -34,7 +34,7 @@
   // Co-anchors: names on the event, who reads each item, and "Name:" lines inside a script
   const ANCHOR_COLORS = ['#5b8cff', '#ff6fa8', '#2fbf8f', '#f0a33a'];
   const anchorsOf = (ev) => ev && ev.anchors ? [...new Set(ev.anchors.split(/[,،\/&]+/).map(n => n.trim()).filter(Boolean))].slice(0, 4) : [];
-  const meOf = (ev) => { const a = anchorsOf(ev); return a.includes(ev.me) ? ev.me : a[0]; };
+  const meOf = (ev) => { const a = anchorsOf(ev); return ev && a.includes(ev.me) ? ev.me : a[0]; };
   const whoOf = (ev, id) => { const w = ev && ev.assign && ev.assign[id]; return w === 'Both' || anchorsOf(ev).includes(w) ? w : null; };
   const colorOf = (ev, who) => who === 'Both' || !who ? 'var(--gold)' : ANCHOR_COLORS[anchorsOf(ev).indexOf(who)] || 'var(--gold)';
   const BOTH_WORDS = ['both', 'dono', 'donon', 'दोनों', 'all'];
