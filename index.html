@@ -15,6 +15,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="stylesheet" href="./css/style.css">
+  <script src="./js/theme.js"></script>
 </head>
 <body>
   <!-- Icon sprite -->
@@ -71,7 +72,7 @@
     <header class="live-bar">
       <button class="live-btn" data-action="live-close" aria-label="Exit Live Mode"><svg class="icon"><use href="#i-x"/></svg></button>
       <div class="live-info">
-        <span id="liveCounter" class="live-counter"></span>
+        <button id="liveCounter" class="live-counter" data-action="live-programme" aria-label="Open programme"></button>
         <span id="liveAwake" class="live-awake" hidden><svg class="icon"><use href="#i-sun"/></svg>Screen awake</span>
       </div>
       <div class="live-size">
@@ -81,6 +82,7 @@
     </header>
 
     <article id="liveStage" class="live-stage">
+      <button id="liveResume" class="live-resume" data-action="live-resume" hidden><svg class="icon"><use href="#i-left"/></svg><span>Back to script</span></button>
       <p id="liveCategory" class="live-category"></p>
       <h2 id="liveTitle" class="live-title"></h2>
       <div id="liveText" class="live-text"></div>
@@ -90,6 +92,7 @@
     <footer class="live-controls">
       <button class="live-nav" data-action="live-prev" aria-label="Previous"><svg class="icon"><use href="#i-left"/></svg><span>Prev</span></button>
       <button class="live-btn live-round" data-action="live-copy" aria-label="Copy text"><svg class="icon"><use href="#i-copy"/></svg></button>
+      <button class="live-btn live-round" data-action="quick-shayari" aria-label="Quick shayari"><svg class="icon"><use href="#i-quote"/></svg></button>
       <button class="live-btn live-round" id="liveFav" data-action="live-fav" aria-label="Favourite" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button>
       <button class="live-nav" data-action="live-next" aria-label="Next"><span>Next</span><svg class="icon"><use href="#i-right"/></svg></button>
     </footer>
@@ -106,6 +109,5 @@
   <script src="./js/shayari.js"></script>
   <script src="./js/storage.js"></script>
   <script src="./js/app.js"></script>
-  <script>if ("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));</script>
 </body>
 </html>

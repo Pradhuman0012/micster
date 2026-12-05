@@ -22,8 +22,18 @@
     : '';
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+  // Quick segments an anchor slots into the run order on the spot
+  const SEGMENTS = {
+    'Game': 'Name of the game, rules, who plays, prize…',
+    'Audience Question': 'The question, the answer, a small prize…',
+    'Call on Stage': 'Who to call (name, relation) and what you will say…',
+    'Intro': 'Who or what you are introducing…',
+    'Outro': 'Thank-you and wrap-up lines…',
+    'Break / Note': 'Cue for DJ, photographer, food, timing…'
+  };
+  const kindOf = (it) => SEGMENTS[it.category] ? `★ ${esc(it.category)}` : `${TYPE[it.type].label} · ${esc(it.category)}`;
   const TYPE = {
-    script: { label: 'Script', plural: 'Scripts', cats: SCRIPT_CATEGORIES, icon: 'script' },
+    script: { label: 'Script', plural: 'Scripts', cats: [...SCRIPT_CATEGORIES, ...Object.keys(SEGMENTS)], icon: 'script' },
     shayari: { label: 'Shayari', plural: 'Shayari', cats: SHAYARI_CATEGORIES, icon: 'quote' }
   };
 
@@ -81,7 +91,7 @@
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.content = theme === 'dark' ? '#11151c' : '#f5f7fb';
   }
-  applyTheme(Store.pref('theme') || 'light');
+  applyTheme(Store.pref('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   themeButton?.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     Store.setPref('theme', next);
@@ -106,22 +116,35 @@
   // ---------- Rendering blocks ----------
   const queues = {}; // list key -> ordered ids, used to open Live Mode with prev/next
 
+  // Cards: one big "Read live" action, the rest as icons. Shayari show their full lines, quote-style.
   function card(it) {
     const fav = Store.isFav(it.id);
-    const meta = [it.type === 'script' ? it.event : null, it.language, it.tone].filter(Boolean);
+    const favBtn = `<button class="fav-btn${fav ? ' on' : ''}" data-action="fav" data-id="${it.id}" aria-pressed="${fav}" aria-label="Favourite">${icon('heart')}</button>`;
+    const foot = `
+      <div class="card-foot">
+        <button class="btn btn-primary btn-sm read-btn" data-action="present" data-id="${it.id}">${icon('play')}<span>Read live</span></button>
+        <button class="icon-btn" data-action="copy" data-id="${it.id}" aria-label="Copy" title="Copy">${icon('copy')}</button>
+        <button class="icon-btn" data-action="add-to-event" data-id="${it.id}" aria-label="Add to event" title="Add to event">${icon('listplus')}</button>
+        <button class="icon-btn" data-action="edit" data-id="${it.id}" aria-label="Edit" title="Edit">${icon('edit')}</button>
+      </div>`;
+    const pillsHtml = [it.type === 'script' && it.event !== 'All Events' ? it.event : null, it.language, it.tone]
+      .filter(Boolean).map(m => `<span class="pill">${esc(m)}</span>`).join('');
+
+    if (it.type === 'shayari') return `
+      <article class="card shayari-card" data-id="${it.id}">
+        <div class="card-top"><span class="card-tag">${esc(it.category)}</span>${it.custom ? '<span class="mine">Mine</span>' : ''}${favBtn}</div>
+        <blockquote class="shayari-text" data-action="present" data-id="${it.id}">${esc(it.content)}</blockquote>
+        <p class="shayari-sign">— ${esc(it.title)}</p>
+        ${foot}
+      </article>`;
+
     return `
-      <article class="card" data-id="${it.id}">
-        <p class="card-tag">${esc(it.category)}${it.custom ? '<span class="mine">Mine</span>' : ''}</p>
+      <article class="card script-card" data-id="${it.id}">
+        <div class="card-top"><span class="card-tag">${esc(it.category)}</span>${it.custom ? '<span class="mine">Mine</span>' : ''}${favBtn}</div>
         <h3 class="card-title"><button class="card-link" data-action="present" data-id="${it.id}">${esc(it.title)}</button></h3>
         <p class="card-text">${esc(it.content.replace(/\s*\n\s*/g, ' '))}</p>
-        <p class="card-meta">${meta.map(esc).join(' · ')}</p>
-        <div class="card-actions">
-          <button class="act" data-action="present" data-id="${it.id}">${icon('play')}<span>Read</span></button>
-          <button class="act" data-action="copy" data-id="${it.id}">${icon('copy')}<span>Copy</span></button>
-          <button class="act${fav ? ' on' : ''}" data-action="fav" data-id="${it.id}" aria-pressed="${fav}">${icon('heart')}<span>Fav</span></button>
-          <button class="act" data-action="add-to-event" data-id="${it.id}">${icon('listplus')}<span>Event</span></button>
-          <button class="act" data-action="edit" data-id="${it.id}">${icon('edit')}<span>Edit</span></button>
-        </div>
+        <div class="pills">${pillsHtml}</div>
+        ${foot}
       </article>`;
   }
 
@@ -254,7 +277,7 @@
       <div class="library-search">${searchBox('libSearch', `Search ${T.plural.toLowerCase()}…`, f.q)}</div>
       <div class="library-filter-label">BROWSE BY CATEGORY</div>
       <div class="chips library-chips" role="group" aria-label="Category">
-        ${['All', ...T.cats].map(c => `<button class="chip${c === f.cat ? ' active' : ''}" data-action="filter-cat" data-type="${type}" data-value="${esc(c)}" aria-pressed="${c === f.cat}">${esc(c)}</button>`).join('')}
+        ${['All', ...T.cats.filter(c => !SEGMENTS[c] || Store.items(type).some(i => i.category === c))].map(c => `<button class="chip${c === f.cat ? ' active' : ''}" data-action="filter-cat" data-type="${type}" data-value="${esc(c)}" aria-pressed="${c === f.cat}">${esc(c)}</button>`).join('')}
       </div>
       <div class="filters library-filters">
         ${type === 'script' ? `<label class="filter-field"><span>EVENT</span><select class="select" data-filter="event" aria-label="Event">${options(['All', ...EVENT_TYPES], f.event).replace('>All<', '>All events<')}</select></label>` : ''}
@@ -318,6 +341,10 @@
             `<button class="btn btn-primary" data-action="new-event">${icon('plus')}<span>Create your first event</span></button>`)}`;
   }
 
+  // Event progress: items ticked off during the show
+  const doneOf = (ev) => new Set((ev.done || []).filter(id => ev.items.includes(id)));
+  const firstPending = (ev) => { const d = doneOf(ev); const i = ev.items.findIndex(id => !d.has(id)); return i < 0 ? 0 : i; };
+
   function viewEvent(id) {
     const ev = Store.getEvent(id);
     if (!ev) {
@@ -325,6 +352,9 @@
       return;
     }
     const items = ev.items.map(Store.get).filter(Boolean);
+    const done = doneOf(ev);
+    const next = firstPending(ev);
+    const pct = items.length ? Math.round(done.size / items.length * 100) : 0;
     queues['event-' + ev.id] = items.map(i => i.id);
     view.innerHTML = `
       <a class="back" href="#events">${icon('left')}<span>My Events</span></a>
@@ -335,36 +365,123 @@
         ${ev.notes ? `<p class="notes">${esc(ev.notes)}</p>` : ''}
       </header>
 
-      <button class="btn btn-primary btn-lg btn-block" data-action="host-event" data-id="${ev.id}" ${items.length ? '' : 'disabled'}>${icon('mic')}<span>Start Hosting</span></button>
+      ${items.length ? `
+        <div class="progress-card">
+          <div class="progress-top"><strong>${done.size} of ${items.length} done</strong><span>${items.length - done.size} left</span></div>
+          <div class="progress"><span style="width:${pct}%"></span></div>
+          ${done.size < items.length ? `<p class="progress-next">Up now: <strong>${esc(items[next].title)}</strong></p>` : '<p class="progress-next">Everything is done. Great show!</p>'}
+        </div>` : ''}
+
+      <button class="btn btn-primary btn-lg btn-block" data-action="host-event" data-id="${ev.id}" data-index="${next}" ${items.length ? '' : 'disabled'}>${icon('mic')}<span>${done.size && done.size < items.length ? `Continue from #${next + 1}` : 'Start Hosting'}</span></button>
       <div class="btn-row">
         <button class="btn btn-ghost" data-action="edit-event" data-id="${ev.id}">${icon('edit')}<span>Edit</span></button>
-        <button class="btn btn-ghost danger" data-action="delete-event" data-id="${ev.id}">${icon('trash')}<span>Delete</span></button>
+        <button class="btn btn-ghost" data-action="quick-shayari">${icon('quote')}<span>Shayari</span></button>
+        <button class="btn btn-ghost danger" data-action="delete-event" data-id="${ev.id}" aria-label="Delete event">${icon('trash')}</button>
       </div>
 
       <section class="section">
         <div class="section-head">
           <h2 class="section-title">Run order <span class="muted">· ${items.length}</span></h2>
-          <button class="link" data-action="open-picker" data-id="${ev.id}">${icon('plus')} Add</button>
+          <div class="section-actions">
+            <button class="link" data-action="add-segment" data-id="${ev.id}">${icon('plus')} Game / Q / Call</button>
+            <button class="link" data-action="open-picker" data-id="${ev.id}">${icon('plus')} Script</button>
+          </div>
         </div>
-        ${items.length ? `<ol class="run">${items.map((it, i) => `
-          <li class="run-row">
-            <span class="run-num">${i + 1}</span>
+        ${items.length ? `
+        ${items.length > 1 ? '<p class="hint small">Drag ⠿ to reorder · tick ✓ when done · tap a row to host from there</p>' : ''}
+        <ol class="run" id="runList">${items.map((it, i) => {
+          const d = done.has(it.id);
+          return `
+          <li class="run-row${d ? ' done' : ''}${i === next && !d ? ' now' : ''}">
+            <span class="drag-handle" aria-hidden="true" title="Drag to reorder">⠿</span>
+            <button class="check${d ? ' on' : ''}" data-action="toggle-done" data-id="${ev.id}" data-value="${it.id}" aria-pressed="${d}" aria-label="Mark done">${icon('check')}</button>
             <button class="run-main" data-action="host-event" data-id="${ev.id}" data-index="${i}">
-              <strong>${esc(it.title)}</strong>
-              <small>${TYPE[it.type].label} · ${esc(it.category)}</small>
+              <strong>${i + 1}. ${esc(it.title)}</strong>
+              <small>${kindOf(it)}</small>
             </button>
-            <div class="run-ctrl">
-              <button class="icon-btn sm" data-action="move" data-id="${ev.id}" data-index="${i}" data-value="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button>
-              <button class="icon-btn sm" data-action="move" data-id="${ev.id}" data-index="${i}" data-value="1" aria-label="Move down" ${i === items.length - 1 ? 'disabled' : ''}>${icon('down')}</button>
-              <button class="icon-btn sm" data-action="remove-from-event" data-id="${ev.id}" data-index="${i}" aria-label="Remove">${icon('x')}</button>
-            </div>
-          </li>`).join('')}</ol>`
+            ${i === next && !d ? '<span class="now-tag">Now</span>' : ''}
+            <button class="icon-btn sm" data-action="row-menu" data-id="${ev.id}" data-index="${i}" aria-label="More options">⋯</button>
+          </li>`;
+        }).join('')}</ol>`
           : emptyState('listplus', 'Build your run order', 'Add scripts and shayari in the order you will read them on stage.',
               `<div class="btn-row center">
                  <button class="btn btn-primary" data-action="open-picker" data-id="${ev.id}">${icon('plus')}<span>Add content</span></button>
                  <button class="btn btn-ghost" data-action="suggest-flow" data-id="${ev.id}">Suggest a flow</button>
                </div>`)}
       </section>`;
+    const runList = $('#runList');
+    if (runList) enableDrag(runList, (from, to) => { moveTo(ev.id, from, to); rerender(); });
+  }
+
+  function moveTo(evId, from, to) {
+    eventItems(evId, (items) => { if (to >= 0 && to < items.length) items.splice(to, 0, items.splice(from, 1)[0]); });
+  }
+
+  // Drag by the handle — touch, mouse or pen; auto-scrolls near the screen edges
+  function enableDrag(listEl, onDrop) {
+    listEl.addEventListener('pointerdown', (e) => {
+      const handle = e.target.closest('.drag-handle');
+      if (!handle || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      e.preventDefault();
+      const row = handle.closest('li');
+      const rows = [...listEl.children];
+      const from = rows.indexOf(row);
+      const mids = rows.map(r => { const b = r.getBoundingClientRect(); return b.top + scrollY + b.height / 2; });
+      const h = row.getBoundingClientRect().height + 8;
+      const startY = e.clientY + scrollY;
+      let pointerY = e.clientY, to = from, raf = 0;
+      row.classList.add('dragging');
+      handle.setPointerCapture(e.pointerId);
+      const update = () => {
+        const dy = pointerY + scrollY - startY;
+        row.style.transform = `translateY(${dy}px)`;
+        to = mids.reduce((n, m, i) => n + (i !== from && mids[from] + dy > m ? 1 : 0), 0);
+        rows.forEach((r, i) => {
+          if (r === row) return;
+          const shift = from < to && i > from && i <= to ? -h : from > to && i >= to && i < from ? h : 0;
+          r.style.transform = shift ? `translateY(${shift}px)` : '';
+        });
+      };
+      const frame = () => {
+        if (pointerY < 80) scrollBy(0, -8); else if (pointerY > innerHeight - 140) scrollBy(0, 8);
+        update();
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+      const move = (ev) => { pointerY = ev.clientY; };
+      const end = () => {
+        cancelAnimationFrame(raf);
+        update();
+        handle.removeEventListener('pointermove', move);
+        handle.removeEventListener('pointerup', end);
+        handle.removeEventListener('pointercancel', end);
+        rows.forEach(r => { r.style.transform = ''; });
+        row.classList.remove('dragging');
+        if (to !== from) { onDrop(from, to); if (navigator.vibrate) navigator.vibrate(10); }
+      };
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', end);
+      handle.addEventListener('pointercancel', end);
+    });
+  }
+
+  function openRowMenu(evId, index) {
+    const ev = Store.getEvent(evId);
+    const it = ev && Store.get(ev.items[index]);
+    if (!it) return;
+    const last = ev.items.length - 1;
+    const opt = (action, ic, label, value, disabled = false) =>
+      `<button class="option" data-action="${action}" data-id="${evId}" data-index="${index}" ${value !== undefined ? `data-value="${value}"` : ''} ${disabled ? 'disabled' : ''}>
+        <span class="option-icon">${icon(ic)}</span><span><strong>${label}</strong></span></button>`;
+    openSheet(esc(it.title), `
+      <div class="options">
+        ${opt('move-to', 'up', 'Move to top', 0, index === 0)}
+        ${opt('move-to', 'up', 'Move up', index - 1, index === 0)}
+        ${opt('move-to', 'down', 'Move down', index + 1, index === last)}
+        ${opt('move-to', 'down', 'Move to end', last, index === last)}
+        <button class="option" data-action="edit" data-id="${it.id}"><span class="option-icon">${icon('edit')}</span><span><strong>Edit text</strong></span></button>
+        ${opt('remove-from-event', 'x', 'Remove from event')}
+      </div>`);
   }
 
   // ---------- Router ----------
@@ -386,13 +503,14 @@
       a.classList.toggle('active', on);
       on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
     });
+    document.body.classList.toggle('on-home', render === viewHome);   // theme/fullscreen buttons live on Home
     render(arg && decodeURIComponent(arg));
     if (keepScroll !== true) window.scrollTo(0, 0);
   }
   const rerender = () => route(true);
 
   // ---------- Sheets ----------
-  const sheetState = { dirty: false, refresh: null };
+  const sheetState = { dirty: false, refresh: null, live: false };
 
   function openSheet(title, body) {
     sheet.innerHTML = `
@@ -404,6 +522,7 @@
         ${body}
       </div>`;
     sheetState.refresh = null;
+    sheetState.live = false;
     if (!sheet.open) sheet.showModal();
   }
   const closeSheet = () => sheet.open && sheet.close();
@@ -438,6 +557,24 @@
           <button type="submit" class="btn btn-primary grow">Save</button>
         </div>
       </form>`);
+  }
+
+  function openSegmentForm(evId, at) {
+    const kinds = Object.keys(SEGMENTS);
+    openSheet('Add to run order', `
+      <form id="segForm" class="form" data-id="${evId}" data-at="${at ?? ''}" novalidate>
+        <div class="chips seg-kinds">${kinds.map((k, i) => `
+          <label class="chip"><input type="radio" name="category" value="${esc(k)}" ${i ? '' : 'checked'}><span>${esc(k)}</span></label>`).join('')}</div>
+        <label class="field"><span>Title</span>
+          <input name="title" required maxlength="120" placeholder="e.g. Musical chairs — couples round"></label>
+        <label class="field"><span>Details <small class="muted">(optional)</small></span>
+          <textarea name="content" rows="5" placeholder="${esc(SEGMENTS[kinds[0]])}"></textarea></label>
+        <p class="form-error" hidden>Give it a title.</p>
+        <div class="sheet-foot"><button type="submit" class="btn btn-primary grow">${icon('plus')}<span>${at == null ? 'Add to the end' : 'Add as next'}</span></button></div>
+      </form>`);
+    $('#segForm').addEventListener('change', (e) => {
+      if (e.target.name === 'category') $('#segForm textarea').placeholder = SEGMENTS[e.target.value];
+    });
   }
 
   function openEventForm(id, withItem) {
@@ -522,7 +659,7 @@
         return `
           <button class="pick${on ? ' on' : ''}" data-action="toggle-in-event" data-id="${evId}" data-value="${i.id}" aria-pressed="${on}">
             <span class="pick-check">${icon('check')}</span>
-            <span class="pick-text"><strong>${esc(i.title)}</strong><small>${TYPE[i.type].label} · ${esc(i.category)}</small></span>
+            <span class="pick-text"><strong>${esc(i.title)}</strong><small>${kindOf(i)}</small></span>
           </button>`;
       }).join('') || '<p class="hint">No matches.</p>';
     };
@@ -555,6 +692,20 @@
       toast(form.dataset.id ? 'Changes saved' : 'Added to your library');
     }
 
+    if (form.id === 'segForm') {
+      if (!data.title) { $('.form-error', form).hidden = false; return; }
+      const itemId = Store.saveItem({ ...data, content: data.content || data.title, type: 'script',
+        event: 'All Events', language: 'Hinglish', tone: 'Fun' });
+      const at = form.dataset.at === '' ? null : Number(form.dataset.at);
+      eventItems(form.dataset.id, (items) => items.splice(at == null ? items.length : at, 0, itemId));
+      if (live.open && live.evId === form.dataset.id) {
+        live.queue.splice(at == null ? live.queue.length : at, 0, itemId);
+        toast('Added as next');
+        closeSheet(); renderLive(); return;
+      }
+      toast('Added to run order');
+    }
+
     if (form.id === 'eventForm') {
       if (!data.name) { $('.form-error', form).hidden = false; return; }
       const id = form.dataset.id;
@@ -571,7 +722,7 @@
 
   // ---------- Live Hosting Mode ----------
   const liveEl = $('#live');
-  const live = { queue: [], index: 0, open: false };
+  const live = { queue: [], index: 0, open: false, evId: null, interlude: null };
   let wakeLock = null;
 
   async function keepAwake() {
@@ -595,10 +746,12 @@
     liveEl.style.setProperty('--live-size', Store.pref('fontSize') + 'px');
   }
 
-  function openLive(ids, index = 0) {
+  function openLive(ids, index = 0, evId = null) {
     ids = ids.filter(id => Store.get(id));
     if (!ids.length) { toast('Nothing to read yet'); return; }
     live.queue = ids;
+    live.evId = evId;
+    live.interlude = null;
     live.index = Math.min(Math.max(0, index), ids.length - 1);
     closeSheet();
     liveEl.hidden = false;
@@ -622,29 +775,91 @@
   }
   window.addEventListener('popstate', () => closeLive(true));
 
+  const shownId = () => live.interlude || live.queue[live.index];
   function renderLive() {
-    const it = Store.get(live.queue[live.index]);
+    const it = Store.get(shownId());
+    const main = Store.get(live.queue[live.index]);
     const n = live.queue.length;
-    $('#liveCounter').textContent = `${live.index + 1} / ${n}`;
-    $('#liveCategory').textContent = `${TYPE[it.type].label} · ${it.category}`;
+    const inter = !!live.interlude;
+    $('#liveCounter').innerHTML = `${inter ? 'Shayari' : `${live.index + 1} / ${n}`} ${icon('down')}`;
+    $('#liveResume').hidden = !inter;
+    $('#liveCategory').textContent = SEGMENTS[it.category] ? it.category : `${TYPE[it.type].label} · ${it.category}`;
     $('#liveTitle').textContent = it.title;
     $('#liveText').textContent = it.content;
     const next = Store.get(live.queue[live.index + 1]);
-    $('#liveNext').textContent = next ? `Up next — ${next.title}` : 'End of list';
-    $('[data-action="live-prev"]', liveEl).disabled = live.index === 0;
-    $('[data-action="live-next"]', liveEl).disabled = live.index === n - 1;
+    $('#liveNext').textContent = inter ? `Back to — ${main.title}` : next ? `Up next — ${next.title}` : 'End of list';
+    $('[data-action="live-prev"]', liveEl).disabled = !inter && live.index === 0;
+    $('[data-action="live-next"]', liveEl).disabled = !inter && live.index === n - 1;
     const fav = Store.isFav(it.id);
     $('#liveFav').classList.toggle('on', fav);
     $('#liveFav').setAttribute('aria-pressed', fav);
     $('#liveStage').scrollTop = 0;
     Store.touch(it.id);
+    if (sheet.open && sheetState.live) sheetState.refresh();
+  }
+
+  // Moving forward in an event ticks the item off
+  function markDone(evId, id) {
+    const ev = Store.getEvent(evId);
+    if (ev && !(ev.done || []).includes(id)) Store.saveEvent({ ...ev, done: [...(ev.done || []), id] });
   }
 
   function step(dir) {
+    if (live.interlude) { live.interlude = null; renderLive(); return; }
     const i = live.index + dir;
     if (i < 0 || i >= live.queue.length) return;
+    if (dir > 0 && live.evId) markDone(live.evId, live.queue[live.index]);
     live.index = i;
     renderLive();
+  }
+
+  // Programme sheet in Live Mode: see everything, jump anywhere, bring an item up next
+  function openProgramme() {
+    const ev = live.evId && Store.getEvent(live.evId);
+    openSheet(ev ? esc(ev.name) : 'Programme', `<ol class="run prog-sheet" id="progSheet"></ol>
+      ${ev ? `<button class="btn btn-ghost btn-block" data-action="add-segment" data-id="${ev.id}" data-index="${live.index + 1}">${icon('plus')}<span>Add game / question / call-up next</span></button>` : ''}`);
+    sheetState.live = true;
+    sheetState.refresh = () => {
+      const evNow = live.evId && Store.getEvent(live.evId);
+      const done = new Set(evNow ? evNow.done || [] : []);
+      $('#progSheet').innerHTML = live.queue.map((id, i) => {
+        const it = Store.get(id);
+        if (!it) return '';
+        const now = i === live.index;
+        const d = evNow ? done.has(id) && !now : i < live.index;
+        return `
+          <li class="run-row${d ? ' done' : ''}${now ? ' now' : ''}">
+            <button class="run-main" data-action="live-jump" data-index="${i}">
+              <strong>${d ? '✓ ' : ''}${i + 1}. ${esc(it.title)}</strong>
+              <small>${kindOf(it)}</small>
+            </button>
+            ${now ? '<span class="now-tag">Now</span>' : i > live.index + 1 ? `<button class="btn btn-ghost btn-sm" data-action="live-up-next" data-index="${i}">Next</button>` : ''}
+          </li>`;
+      }).join('');
+    };
+    sheetState.refresh();
+  }
+
+  // Quick shayari: pick by category, read it on stage, then go back to the script
+  const quick = { cat: 'All' };
+  function openQuickShayari() {
+    openSheet('Quick shayari', `<div class="chips" id="qsTabs"></div><div id="qsList" class="qs-list"></div>`);
+    sheetState.refresh = () => {
+      const all = Store.items('shayari');
+      const cats = ['All', ...SHAYARI_CATEGORIES.filter(c => all.some(i => i.category === c))];
+      $('#qsTabs').innerHTML = cats.map(c => `<button class="chip${c === quick.cat ? ' active' : ''}" data-action="qs-tab" data-value="${esc(c)}">${esc(c.replace(/ Shayari$/, ''))}</button>`).join('');
+      const list = all.filter(i => quick.cat === 'All' || i.category === quick.cat);
+      $('#qsList').innerHTML = list.map(i => `
+        <div class="qs">
+          <p class="card-tag">${esc(i.category)}</p>
+          <p class="qs-text">${esc(i.content)}</p>
+          <div class="qs-actions">
+            <button class="btn btn-primary btn-sm" data-action="qs-read" data-id="${i.id}">${icon('play')}<span>Read</span></button>
+            <button class="icon-btn" data-action="copy" data-id="${i.id}" aria-label="Copy">${icon('copy')}</button>
+          </div>
+        </div>`).join('') || emptyState('quote', 'No shayari yet', 'Add your own from the Shayari tab.');
+    };
+    sheetState.refresh();
   }
 
   function fontBy(delta) {
@@ -681,10 +896,10 @@
   let touchStart = null;
   $('#liveStage').addEventListener('touchstart', (e) => {
     const t = e.changedTouches[0];
-    touchStart = { x: t.clientX, y: t.clientY };
+    touchStart = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;   // two fingers = pinch, not a swipe
   }, { passive: true });
   $('#liveStage').addEventListener('touchend', (e) => {
-    if (!touchStart) return;
+    if (!touchStart || pinchStartDistance != null) { touchStart = null; return; }
     const t = e.changedTouches[0];
     const dx = t.clientX - touchStart.x;
     const dy = t.clientY - touchStart.y;
@@ -694,7 +909,7 @@
 
   // Keyboard + presentation clickers (PageUp/PageDown)
   document.addEventListener('keydown', (e) => {
-    if (!live.open) return;
+    if (!live.open || sheet.open) return;
     const k = e.key;
     if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); step(1); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); step(-1); }
@@ -767,7 +982,7 @@
       const ev = Store.getEvent(id);
       if (!ev) return;
       if (!ev.items.length) { closeSheet(); toast('Add content to this event first'); location.hash = `#event/${id}`; return; }
-      openLive(ev.items, Number(el.dataset.index) || 0);
+      openLive(ev.items, Number(el.dataset.index) || 0, ev.id);
     },
     'host-list'(el, id, value) {
       const items = value === 'favs' ? Store.favs()
@@ -782,14 +997,19 @@
       toast('Event deleted');
       location.hash = '#events';
     },
-    move(el, id, value) {
-      const i = Number(el.dataset.index);
-      const j = i + Number(value);
-      eventItems(id, (items) => { if (j >= 0 && j < items.length) [items[i], items[j]] = [items[j], items[i]]; });
-      rerender();
-    },
+    'row-menu': (el, id) => openRowMenu(id, Number(el.dataset.index)),
+    'move-to'(el, id, value) { moveTo(id, Number(el.dataset.index), Number(value)); closeSheet(); rerender(); },
     'remove-from-event'(el, id) {
       eventItems(id, (items) => items.splice(Number(el.dataset.index), 1));
+      closeSheet();
+      rerender();
+    },
+    'toggle-done'(el, evId, itemId) {
+      const ev = Store.getEvent(evId);
+      if (!ev) return;
+      const d = ev.done || [];
+      Store.saveEvent({ ...ev, done: d.includes(itemId) ? d.filter(x => x !== itemId) : [...d, itemId] });
+      if (navigator.vibrate) navigator.vibrate(8);
       rerender();
     },
     'open-picker': (el, id) => openPicker(id),
@@ -804,11 +1024,29 @@
     'live-close': () => closeLive(),
     'live-prev': () => step(-1),
     'live-next': () => step(1),
-    'live-copy': () => copyItem(live.queue[live.index]),
+    'live-copy': () => copyItem(shownId()),
     'live-fav'() {
-      const on = Store.toggleFav(live.queue[live.index]);
+      const on = Store.toggleFav(shownId());
       renderLive();
       toast(on ? 'Added to favourites' : 'Removed from favourites');
+    },
+    'live-programme': () => openProgramme(),
+    'live-jump'(el) { live.index = Number(el.dataset.index); live.interlude = null; closeSheet(); renderLive(); },
+    'live-up-next'(el) {
+      const [id] = live.queue.splice(Number(el.dataset.index), 1);
+      live.queue.splice(live.index + 1, 0, id);
+      const ev = live.evId && Store.getEvent(live.evId);
+      if (ev && ev.items.length === live.queue.length) Store.saveEvent({ ...ev, items: live.queue.slice() });
+      toast('Moved to next');
+      renderLive();
+    },
+    'live-resume': () => { live.interlude = null; renderLive(); },
+    'quick-shayari': () => openQuickShayari(),
+    'add-segment'(el, id) { openSegmentForm(id, el.dataset.index); },
+    'qs-tab'(el, id, value) { quick.cat = value; sheetState.refresh(); },
+    'qs-read'(el, id) {
+      if (live.open) { live.interlude = id; closeSheet(); renderLive(); }
+      else openLive([id]);
     },
     'font-up': () => fontBy(3),
     'font-down': () => fontBy(-3)
@@ -824,6 +1062,9 @@
   });
 
   // ---------- Boot ----------
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
   window.addEventListener('hashchange', () => route());
   route();
 })();

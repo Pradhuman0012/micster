@@ -6,7 +6,8 @@ const Store = (() => {
     favs: 'micster.favs',
     recent: 'micster.recent',
     events: 'micster.events',
-    prefs: 'micster.prefs'
+    prefs: 'micster.prefs',
+    seeded: 'micster.seeded'
   };
 
   const read = (key, fallback) => {
@@ -20,24 +21,25 @@ const Store = (() => {
     catch (e) { console.warn('MICSTER: could not save', key, e); }
   };
 
-  // First run: seed the library. After that the user owns every entry.
+  // Seeding: every built-in entry is offered once. After that the user owns it —
+  // edits and deletions stick, and built-ins added in later versions still appear.
+  const SEEDS = [...SCRIPT_DATA, ...SHAYARI_DATA];
   let items = read(K.items, null);
+  let seeded = read(K.seeded, null);
   if (!Array.isArray(items)) {
-    items = [...SCRIPT_DATA, ...SHAYARI_DATA];
-    write(K.items, items);
-  } else {
-    // Remove only the old built-in shayari seed entries. User-created entries
-    // are marked custom by saveItem() and must remain untouched.
-    const removedIds = new Set(
-      items
-        .filter(item => item.type === 'shayari' && !item.custom)
-        .map(item => item.id)
-    );
-    if (removedIds.size) {
-      items = items.filter(item => !removedIds.has(item.id));
-      write(K.items, items);
-    }
+    items = [];
+    seeded = [];
+  } else if (!Array.isArray(seeded)) {
+    // Saved before seed tracking: drop old built-in shayari that are no longer shipped
+    const shipped = new Set(SEEDS.map(s => s.id));
+    items = items.filter(i => i.custom || i.type !== 'shayari' || shipped.has(i.id));
+    seeded = items.filter(i => shipped.has(i.id)).map(i => i.id);
+    seeded = [...seeded, ...SCRIPT_DATA.map(s => s.id)];   // scripts were always seeded on first run
   }
+  const fresh = SEEDS.filter(s => !seeded.includes(s.id) && !items.some(i => i.id === s.id));
+  items = [...items, ...fresh];
+  write(K.items, items);
+  write(K.seeded, SEEDS.map(s => s.id));
   let favs = read(K.favs, []).filter(id => items.some(item => item.id === id));
   let recent = read(K.recent, []).filter(id => items.some(item => item.id === id));
   let events = read(K.events, []).map(event => ({
