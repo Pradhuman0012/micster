@@ -48,9 +48,12 @@
     return starts.length === 1 ? starts[0] : null;
   }
   // Split text into blocks by speaker. Lines with no "Name:" keep the previous speaker.
+  // A line starting with # is a section heading (# Intro, # Entry, # Exit).
   function speakerBlocks(ev, text, who = null) {
     const blocks = [];
     text.split('\n').forEach(line => {
+      const h = line.match(/^\s*#+\s*(.+?)\s*$/);
+      if (h) { blocks.push({ head: h[1] }); return; }
       const m = line.match(/^\s*([^:：\n]{1,20}?)\s*[:：]\s*(.*)$/);
       const w = m && speakerOf(ev, m[1]);
       if (w) { who = w; blocks.push({ who, text: m[2] }); return; }
@@ -58,7 +61,7 @@
       if (last && last.who === who) last.text += '\n' + line;
       else blocks.push({ who, text: line });
     });
-    return blocks.filter(b => b.text.trim()).map(b => ({ ...b, text: b.text.trim() }));
+    return blocks.filter(b => b.head || b.text.trim()).map(b => b.head ? b : { ...b, text: b.text.trim() });
   }
   const whoBadge = (ev, id) => {
     const w = whoOf(ev, id);
@@ -570,7 +573,17 @@
   });
   sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); }); // backdrop tap
 
-  function openItemEditor(id, type) {
+  const sectionsBtn = `<button type="button" class="link" data-action="insert-sections">${icon('plus')} Intro / Entry / Exit</button>`;
+  // Template for calling someone up: who they are, how they come on, what to say after
+  function sectionsTemplate() {
+    const evHash = (location.hash.match(/^#event\/(.+)/) || [])[1];
+    const ev = (live.open && live.evId && Store.getEvent(live.evId)) || (evHash && Store.getEvent(decodeURIComponent(evHash)))
+      || Store.events().find(e => anchorsOf(e).length > 1);
+    const [a = 'Anchor 1', b = a] = anchorsOf(ev);
+    return `# Intro\n${a}: \n\n# Entry\n${b}: \n\n# Exit\n${a}: `;
+  }
+
+  function openItemEditor(id, type, fromLive = false) {
     const it = id ? Store.get(id) : {
       type, title: '', content: '', category: TYPE[type].cats[0],
       event: type === 'script' ? 'Wedding' : 'All Events', language: 'Hinglish', tone: 'Formal'
@@ -583,7 +596,8 @@
           <input name="title" required maxlength="120" value="${esc(it.title)}" placeholder="e.g. Grand couple entry"></label>
         <label class="field"><span>${T.label}</span>
           <textarea name="content" required rows="9" placeholder="Write it exactly as you will say it…">${esc(it.content)}</textarea>
-          <small class="field-hint">Two anchors? Start a line with the name — <b>Shruti:</b> … or <b>Both:</b> … Each anchor's lines get their own colour on stage.</small></label>
+          <small class="field-hint">Two anchors? Start a line with the name — <b>Shruti:</b> … or <b>Both:</b> … Each anchor's lines get their own colour on stage. A line like <b># Entry</b> becomes a section heading.</small></label>
+        ${sectionsBtn}
         <div class="field-grid">
           <label class="field"><span>Category</span><select name="category" class="select">${options(T.cats, it.category)}</select></label>
           <label class="field"><span>Event</span><select name="event" class="select">${options(['All Events', ...EVENT_TYPES], it.event)}</select></label>
@@ -592,7 +606,7 @@
         </div>
         <p class="form-error" hidden>Please add a title and the text.</p>
         <div class="sheet-foot">
-          ${id ? `<button type="button" class="btn btn-ghost danger" data-action="delete-item" data-id="${id}">${icon('trash')}<span>Delete</span></button>` : ''}
+          ${id && !fromLive ? `<button type="button" class="btn btn-ghost danger" data-action="delete-item" data-id="${id}">${icon('trash')}<span>Delete</span></button>` : ''}
           <button type="submit" class="btn btn-primary grow">Save</button>
         </div>
       </form>`);
@@ -608,6 +622,7 @@
           <input name="title" required maxlength="120" placeholder="e.g. Musical chairs — couples round"></label>
         <label class="field"><span>Details <small class="muted">(optional)</small></span>
           <textarea name="content" rows="5" placeholder="${esc(SEGMENTS[kinds[0]])}"></textarea></label>
+        ${sectionsBtn}
         <p class="form-error" hidden>Give it a title.</p>
         <div class="sheet-foot"><button type="submit" class="btn btn-primary grow">${icon('plus')}<span>${at == null ? 'Add to the end' : 'Add as next'}</span></button></div>
       </form>`);
@@ -643,7 +658,7 @@
     const body = ev.items.map(Store.get).filter(Boolean).map((it, i) => {
       const who = whoOf(ev, it.id);
       const text = duo
-        ? speakerBlocks(ev, it.content, who).map(b => b.who && b.who !== who ? `${b.who}: ${b.text}` : b.text).join('\n')
+        ? speakerBlocks(ev, it.content, who).map(b => b.head ? `_${b.head}_` : b.who && b.who !== who ? `${b.who}: ${b.text}` : b.text).join('\n')
         : it.content;
       return `*${i + 1}. ${it.title}*${who ? ` — ${who}` : ''}\n${text}`;
     });
@@ -755,6 +770,7 @@
       if (!data.title || !data.content) { $('.form-error', form).hidden = false; return; }
       Store.saveItem({ ...data, id: form.dataset.id || undefined, type: form.dataset.type });
       toast(form.dataset.id ? 'Changes saved' : 'Added to your library');
+      if (live.open) renderLive();
     }
 
     if (form.id === 'segForm') {
@@ -859,8 +875,10 @@
     $('#liveSolo').hidden = !duo;
     $('#liveSolo').textContent = solo ? `Only ${me}` : 'All anchors';
     $('#liveSolo').classList.toggle('on', !!solo);
-    $('#liveText').innerHTML = duo
+    $('#liveText').innerHTML = duo || /^\s*#/m.test(it.content)
       ? speakerBlocks(ev, it.content, who).map(b => {
+          if (b.head) return `<h3 class="say-head">${esc(b.head)}</h3>`;
+          if (!duo) return `<p class="say plain">${esc(b.text)}</p>`;
           const mine = !b.who || b.who === 'Both' || b.who === me;
           return `<p class="say${solo && !mine ? ' other' : ''}" style="--c:${colorOf(ev, b.who)}">${b.who ? `<span class="say-who">${esc(b.who)}</span>` : ''}${esc(b.text)}</p>`;
         }).join('')
@@ -1121,6 +1139,12 @@
     'live-prev': () => step(-1),
     'live-next': () => step(1),
     'live-copy': () => copyItem(shownId()),
+    'live-edit': () => openItemEditor(shownId(), null, true),
+    'insert-sections'(el) {
+      const ta = $('textarea', el.closest('form'));
+      ta.value = ta.value.trim() ? `${ta.value.trimEnd()}\n\n${sectionsTemplate()}` : sectionsTemplate();
+      ta.focus();
+    },
     'live-fav'() {
       const on = Store.toggleFav(shownId());
       renderLive();

@@ -54,6 +54,8 @@ const Store = (() => {
       items: withOpening.filter(id => items.some(item => item.id === id))
     };
   });
+  // A new built-in opening goes to the top of a matching event's run order (once, when first shipped)
+  if (fresh.some(s => s.id === 's23')) events = events.map(e => /mahila|महिला/i.test(`${e.name} ${e.type}`) && !e.items.includes('s23') ? { ...e, items: ['s23', ...e.items] } : e);
   write(K.events, events);
   let prefs = { fontSize: 30, ...read(K.prefs, {}) };
 

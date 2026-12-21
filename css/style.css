@@ -918,3 +918,6 @@ body:not(.on-home) .page-head, body:not(.on-home) .library-head { padding-right:
   .btn-row { gap:8px; }
   .btn-row .btn { padding:0 10px; }
 }
+.say.plain { border-left:0; padding-left:0; }
+.say-head { margin:1em 0 .4em; font-size:max(12px, calc(var(--live-size) * .45)); font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); border-bottom:1px solid currentColor; padding-bottom:.2em; }
+.say-head:first-child { margin-top:0; }

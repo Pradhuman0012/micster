@@ -58,3 +58,5 @@ The service worker is network-first: online you always get the latest deploy, of
 - Inside a script, start a line with a name to split it: `Shruti: …`, `P: …` (a unique first letter works), `Both: …`. Lines without a name keep the last speaker.
 - In Live Mode each anchor's lines show in their own colour. Tap **All anchors / Only <you>** under the counter to dim the other anchor's lines.
 - **Share** on the event page sends the whole run order as text (WhatsApp etc.), or copies it where sharing isn't available.
+- **Sections:** a line like `# Intro`, `# Entry` or `# Exit` shows as a heading on stage. The **+ Intro / Entry / Exit** link in the editor drops in all three with each anchor's name.
+- **Edit while reading:** the ✎ button in Live Mode opens the current script; save and you're back on it.

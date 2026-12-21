@@ -164,5 +164,31 @@ Keep smiling, keep celebrating, and have a wonderful evening!`
     content: `On behalf of both families, thank you for being part of this special celebration.
 Your presence, blessings and warm wishes mean a lot.
 Have a wonderful evening and a safe journey home.`
+  },
+  {
+    id: 's23', category: 'Opening & Welcome', event: 'Sangeet', language: 'Hinglish', tone: 'Energetic',
+    title: 'Mahila Sangeet Opening — Tamboli Family',
+    content: `# Opening
+Shruti: Ladies and gentlemen, boys and girls, a very warm welcome on behalf of the Tamboli family!
+मैं Shruti, आप सभी का Tamboli family की ओर से तहे दिल से स्वागत करती हूँ, अभिनंदन करती हूँ।
+जय श्री कृष्ण everyone!
+
+Pradhuman: और मैं Pradhuman!
+जिस पल का हम सभी को इंतज़ार था, वो पल आ चुका है।
+एक बार लड़की वाले ज़रा शोर तो मचाइए!
+
+Shruti: लगता है लड़की वालों में जोश कम है!
+
+Pradhuman: चलो, अब एक बार लड़के वालों को check करते हैं।
+Three, two, one — लड़के वाले, come on, make some noise!
+
+Shruti: Wonderful!
+आप सभी से सिर्फ एक विनती है मेरी —
+जो dance, जो हंगामा हमने हल्दी में किया है, उससे सौ गुना ज़्यादा हमें संगीत में करना है!
+
+Pradhuman: So अपनी-अपनी कुर्सियों की पेटी बाँध लीजिए, क्योंकि अगले दो मिनट में हम सभी एक बहुत ही खूबसूरत evening witness करने वाले हैं,
+जो Pooja जी और Somesh जी के नाम है!
+
+Both: So we request both the families to please take your seats, so that we can start this beautiful evening!`
   }
 ].map(s => ({ ...s, type: 'script' }));
