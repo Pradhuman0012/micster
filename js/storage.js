@@ -61,6 +61,13 @@ const Store = (() => {
   });
   // A new built-in opening goes to the top of a matching event's run order (once, when first shipped)
   if (fresh.some(s => s.id === 's23')) events = events.map(e => /mahila|महिला/i.test(`${e.name} ${e.type}`) && !e.items.includes('s23') ? { ...e, items: ['s23', ...e.items] } : e);
+  // The couple entry joins the shipped event right after the opening (once, on phones that already have the event)
+  if (fresh.some(s => s.id === 'sp06')) events = events.map(e => {
+    if (e.id !== 'e-somesh-pooja' || e.items.includes('sp06')) return e;
+    const list = [...e.items];
+    list.splice(list.indexOf('s23') + 1, 0, 'sp06');
+    return { ...e, items: list, assign: { ...e.assign, sp06: 'Both' } };
+  });
   write(K.events, events);
   let prefs = { fontSize: 30, ...read(K.prefs, {}) };
 

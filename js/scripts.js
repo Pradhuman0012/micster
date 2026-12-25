@@ -263,6 +263,29 @@ Shruti: "मतलब गाना कोई भी हो और dance floor �
 Pradhuman: "तो आज फिर देखते हैं इनका वही signature अंदाज़!"
 
 Shruti: "DJ, the floor is all yours! Dimple Chachi and Pinku Chacha!"`
+  },
+  {
+    id: 'sp06', category: 'Couple Introduction', event: 'Sangeet', language: 'Hinglish', tone: 'Energetic',
+    title: 'Couple Entry — Pooja & Somesh',
+    content: `Ladies and gentlemen, are you all ready?
+
+Woh ghadi aa chuki hai jiska hum sabhi ko besabri se intezaar tha!
+
+So everyone, apni seats le lijiye, apne phones ready kar lijiye aur nazrein entrance gate par rakhiye!
+
+Kyunki ab entry hone wali hai aaj ki shaam ke sabse special couple ki!
+
+Toh taaliyan honi chahiye loud aur cheers hone chahiye even louder!
+
+# Countdown
+Come on everyone, let's count together!
+
+5... 4... 3... 2... 1...
+
+DJ, DROP THE BEAT!
+
+# Welcome
+Make some noise! Zordaar taaliyon aur dher saare pyaar ke saath welcome kijiye hamari beautiful Bride POOJA aur hamare handsome Groom SOMESH ka!`
   }
 ].map(s => ({ ...s, type: 'script' }));
 
@@ -270,8 +293,8 @@ Shruti: "DJ, the floor is all yours! Dimple Chachi and Pinku Chacha!"`
 const EVENT_DATA = [
   {
     id: 'e-somesh-pooja', name: 'Somesh & Pooja — Sangeet', type: 'Sangeet', date: '', venue: '', notes: '',
-    anchors: 'Pradhuman, Shruti', items: ['s23', 'sp02', 'sp03', 'sp04', 'sp05'],
-    assign: { s23: 'Both', sp02: 'Pradhuman', sp03: 'Both', sp04: 'Both', sp05: 'Both' }, done: []
+    anchors: 'Pradhuman, Shruti', items: ['s23', 'sp06', 'sp02', 'sp03', 'sp04', 'sp05'],
+    assign: { s23: 'Both', sp06: 'Both', sp02: 'Pradhuman', sp03: 'Both', sp04: 'Both', sp05: 'Both' }, done: []
   }
 ];
 
