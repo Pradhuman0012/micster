@@ -664,17 +664,16 @@ body { background: var(--bg); color: var(--text); }
 .foot .link { color: var(--muted); }
 .toast { background: #172033; color: #fff; border-radius: 10px; box-shadow: 0 8px 28px rgba(16, 24, 40, .18); }
 
-/* Keep the stage deliberately dark for legibility while hosting. */
-.live { background: #101522; color: #fff; }
-.live-btn { background: #202a3d; color: #eef2f8; }
-.live-btn:hover { background: #2b3850; }
-.live-awake, .live-category { color: #9bb5ff; }
-.live-nav { background: #202a3d; }
-.live-nav:hover:not(:disabled) { background: #2b3850; }
+/* Live Mode follows the app theme */
+.live { background: var(--bg); color: var(--text); }
+.live-title, .live-text { color: var(--text); }
+.live-btn, .live-nav { background: var(--surface-3); color: var(--text); }
+.live-btn:hover, .live-nav:hover:not(:disabled) { background: var(--line-strong); }
+.live-awake, .live-category { color: var(--gold); }
 .live-nav[data-action="live-next"],
-.live-nav[data-action="live-next"]:hover:not(:disabled) { background: var(--gold); color: #fff; }
-.live-nav[data-action="live-next"]:disabled { background: #202a3d; color: #fff; }
-.live-next { color: #a8b1c2; }
+.live-nav[data-action="live-next"]:hover:not(:disabled) { background: var(--gold); color: var(--on-gold); }
+.live-nav[data-action="live-next"]:disabled { background: var(--surface-3); color: var(--text); }
+.live-next { color: var(--muted); }
 
 :focus-visible { outline-color: var(--gold); }
 
@@ -880,7 +879,7 @@ body:not(.on-home) .page-head, body:not(.on-home) .library-head { padding-right:
 .prog-sheet .run-main { padding-left:12px; }
 
 /* Live */
-.live-counter { display:inline-flex; align-items:center; gap:4px; padding:6px 12px; border-radius:999px; background:rgba(255,255,255,.08); color:#e6e9ef; }
+.live-counter { display:inline-flex; align-items:center; gap:4px; padding:6px 12px; border-radius:999px; background:var(--surface-3); color:var(--text); }
 .live-counter .icon { width:14px; height:14px; }
 .live-resume { display:inline-flex; align-items:center; gap:6px; margin-bottom:16px; padding:8px 14px; border-radius:999px; background:var(--gold); color:var(--on-gold); font-weight:600; font-size:14px; }
 .live-resume .icon { width:16px; height:16px; }
@@ -904,13 +903,13 @@ body:not(.on-home) .page-head, body:not(.on-home) .library-head { padding-right:
 .anchor-chip { min-height:34px; padding:0 14px; border-radius:999px; border:1.5px solid var(--c); color:var(--c); font-size:14px; font-weight:600; }
 .anchor-chip.on { background:var(--c); color:#fff; }
 .who { flex:none; max-width:88px; min-height:28px; padding:0 9px; border-radius:999px; border:1.5px solid var(--c); color:var(--c); font-size:11px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.who.empty { border-style:dashed; border-color:var(--line-strong); color:var(--faint); }
+.who.unset { border-style:dashed; border-color:var(--line-strong); color:var(--faint); }
 .who-dot { display:inline-block; margin-right:6px; padding:1px 7px; border-radius:999px; background:var(--c); color:#fff; font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:none; vertical-align:1px; }
 .say { margin:0 0 .7em; padding-left:.55em; border-left:4px solid var(--c); white-space:pre-line; transition:opacity .2s; }
 .say-who { display:block; color:var(--c); font-size:max(12px, calc(var(--live-size) * .42)); font-weight:800; letter-spacing:.08em; text-transform:uppercase; line-height:1.4; }
 .say.other { opacity:.35; font-size:.62em; }
-.live-solo { padding:3px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.2); color:#cfd6e3; font-size:11px; font-weight:600; }
-.live-solo.on { background:#fff; color:#101725; border-color:#fff; }
+.live-solo { padding:3px 10px; border-radius:999px; border:1px solid var(--line-strong); color:var(--muted); font-size:11px; font-weight:600; }
+.live-solo.on { background:var(--text); color:var(--bg); border-color:var(--text); }
 .live-solo[hidden] { display:none; }
 .btn-row .btn[data-action="delete-event"] { flex:none; width:50px; padding:0; }
 @media(max-width:480px) {
@@ -921,3 +920,31 @@ body:not(.on-home) .page-head, body:not(.on-home) .library-head { padding-right:
 .say.plain { border-left:0; padding-left:0; }
 .say-head { margin:1em 0 .4em; font-size:max(12px, calc(var(--live-size) * .45)); font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); border-bottom:1px solid currentColor; padding-bottom:.2em; }
 .say-head:first-child { margin-top:0; }
+
+/* Anchor colours, darker on light backgrounds so names stay readable */
+:root[data-theme="light"] :is(.say-who, .who:not(.unset), .anchor-chip:not(.on)) { color:color-mix(in srgb, var(--c) 72%, #000); }
+:root[data-theme="light"] :is(.who-dot, .anchor-chip.on) { background:color-mix(in srgb, var(--c) 78%, #000); }
+
+/* Home: the next event first */
+.hero-event { margin-top:16px; padding:18px; border:1px solid var(--gold-line); border-radius:18px; background:var(--gold-soft); }
+.hero-link { display:block; }
+.hero-event h2 { margin-top:4px; font-size:22px; line-height:1.25; font-weight:700; letter-spacing:-.02em; }
+.hero-link > p { color:var(--muted); font-size:14px; margin-top:4px; }
+.hero-event .progress { margin:14px 0 8px; }
+.hero-link > .hero-next { display:grid; gap:2px; margin-bottom:14px; font-size:13px; }
+.hero-next strong { color:var(--text); font-size:15px; font-weight:600; }
+.hero-other { display:flex; justify-content:center; width:100%; min-height:44px; margin:4px 0 -10px; }
+.event-card .progress { height:5px; margin:10px 0 0; }
+.import-list { margin:4px 0 14px; padding-left:22px; display:grid; gap:6px; font-size:15px; }
+
+/* Full titles in the run order */
+.run-main strong { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.3; }
+
+/* Live: four big controls at the bottom, small tools after the text */
+.live-controls { border-top:1px solid var(--line); }
+.live-tools { display:flex; gap:10px; margin-top:28px; }
+.live-tool { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; border:1px solid var(--line-strong); border-radius:999px; color:var(--muted); font-size:14px; font-weight:600; }
+.live-tool .icon { width:18px; height:18px; }
+.live-tool.on { color:var(--danger); }
+.live-tool.on .icon { fill:currentColor; }
+.who { display:inline-flex; align-items:center; }

@@ -34,16 +34,19 @@ const Store = (() => {
     const shipped = new Set(SEEDS.map(s => s.id));
     items = items.filter(i => i.custom || i.type !== 'shayari' || shipped.has(i.id));
     seeded = items.filter(i => shipped.has(i.id)).map(i => i.id);
-    seeded = [...seeded, ...SCRIPT_DATA.map(s => s.id)];   // scripts were always seeded on first run
+    // Only s01–s22 existed back then; anything newer must still be offered
+    seeded = [...seeded, ...SCRIPT_DATA.map(s => s.id).filter(id => /^s(0\d|1\d|2[0-2])$/.test(id))];
   }
   const fresh = SEEDS.filter(s => !seeded.includes(s.id) && !items.some(i => i.id === s.id));
   items = [...items, ...fresh];
   write(K.items, items);
-  write(K.seeded, SEEDS.map(s => s.id));
+  const storedEvents = read(K.events, []);
+  const freshEvents = EVENT_DATA.filter(e => !seeded.includes(e.id) && !storedEvents.some(x => x && x.id === e.id));
+  write(K.seeded, [...SEEDS, ...EVENT_DATA].map(s => s.id));
   let favs = read(K.favs, []).filter(id => items.some(item => item.id === id));
   let recent = read(K.recent, []).filter(id => items.some(item => item.id === id));
   // Events saved by older versions: anchors were a list, and the opening sat outside the run order
-  let events = read(K.events, []).filter(e => e && e.id).map(event => {
+  let events = [...freshEvents, ...storedEvents].filter(e => e && e.id).map(event => {
     const ids = Array.isArray(event.items) ? event.items : [];
     const withOpening = event.opening && !ids.includes(event.opening) ? [event.opening, ...ids] : ids;
     return {
@@ -113,6 +116,15 @@ const Store = (() => {
       }
       write(K.events, events);
       return ev.id;
+    },
+    // Shared from another phone: same ids are updated, so sharing again never makes duplicates
+    importEvent(ev, incoming) {
+      incoming.forEach(it => {
+        items = items.some(i => i.id === it.id) ? items.map(i => i.id === it.id ? { ...i, ...it } : i) : [{ ...it, custom: true }, ...items];
+      });
+      const mine = events.find(e => e.id === ev.id);
+      events = mine ? events.map(e => e.id === ev.id ? { ...e, ...ev } : e) : [{ ...ev, done: [], createdAt: Date.now() }, ...events];
+      write(K.items, items); write(K.events, events);
     },
     deleteEvent(id) {
       events = events.filter(e => e.id !== id);

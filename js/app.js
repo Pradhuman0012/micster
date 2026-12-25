@@ -217,12 +217,40 @@
   // ---------- Views ----------
   let homeQuery = '';
 
+  // Nearest upcoming event; without dates, the first one that still has items left
+  function nextEvent(events) {
+    const n = new Date();
+    const today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+    const ready = events.filter(e => e.items.length && (!e.date || e.date >= today));
+    return ready.filter(e => e.date).sort((a, b) => a.date.localeCompare(b.date))[0]
+      || ready.find(e => doneOf(e).size < e.items.length) || ready[0];
+  }
+  const progressBar = (ev) => `<div class="progress"><span style="width:${ev.items.length ? Math.round(doneOf(ev).size / ev.items.length * 100) : 0}%"></span></div>`;
+  function heroEvent(ev) {
+    const next = firstPending(ev);
+    const done = doneOf(ev).size;
+    const it = Store.get(ev.items[next]);
+    return `
+      <section class="hero-event">
+        <a class="hero-link" href="#event/${ev.id}">
+          <span class="tag">${esc(ev.type)}</span>
+          <h2>${esc(ev.name)}</h2>
+          <p>${[fmtDate(ev.date), ev.venue, anchorsOf(ev).join(' & ')].filter(Boolean).map(esc).join(' · ')}</p>
+          ${progressBar(ev)}
+          <p class="hero-next"><span>${done} of ${ev.items.length} done</span>${done < ev.items.length && it ? `<strong>Up now: ${esc(it.title)}</strong>` : ''}</p>
+        </a>
+        <button class="btn btn-primary btn-lg btn-block" data-action="host-event" data-id="${ev.id}" data-index="${next}">${icon('mic')}<span>${done && done < ev.items.length ? `Continue from #${next + 1}` : 'Start Hosting'}</span></button>
+        <button class="link hero-other" data-action="start-hosting">Host something else</button>
+      </section>`;
+  }
+
   function viewHome() {
     const h = new Date().getHours();
     const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
     const scripts = Store.items('script');
     const favs = Store.favs().slice(0, 4);
     const events = Store.events();
+    const up = nextEvent(events);
 
     view.innerHTML = `
       <header class="home-head">
@@ -235,7 +263,7 @@
       <div id="homeResults"></div>
 
       <div id="homeBody">
-        <button class="btn btn-primary btn-lg btn-block" data-action="start-hosting">${icon('mic')}<span>Start Hosting</span></button>
+        ${up ? heroEvent(up) : `<button class="btn btn-primary btn-lg btn-block" data-action="start-hosting">${icon('mic')}<span>Start Hosting</span></button>`}
 
         <section class="section">
           <div class="quick-grid">
@@ -360,14 +388,16 @@
     view.innerHTML = `
       <header class="page-head">
         <div><p class="eyebrow">Planner</p><h1>My Events</h1></div>
-        <button class="btn btn-ghost" data-action="new-event">${icon('plus')}<span>New</span></button>
+        <button class="btn btn-primary" data-action="new-event">${icon('plus')}<span>New</span></button>
       </header>
+      <button class="link" data-action="paste-event">${icon('listplus')} Add an event from a shared link</button>
       ${events.length ? `<div class="event-list">${events.map(e => `
         <article class="event-card">
           <a class="event-link" href="#event/${e.id}">
             <span class="tag">${esc(e.type)}</span>
             <h3>${esc(e.name)}</h3>
-            <p>${[fmtDate(e.date), e.venue, plural(e.items.length, 'item')].filter(Boolean).map(esc).join(' · ')}</p>
+            <p>${[fmtDate(e.date), e.venue, plural(e.items.length, 'item'), anchorsOf(e).join(' & ')].filter(Boolean).map(esc).join(' · ')}</p>
+            ${e.items.length ? progressBar(e) : ''}
           </a>
           <button class="btn btn-gold" data-action="host-event" data-id="${e.id}" aria-label="Host ${esc(e.name)}">${icon('play')}<span>Host</span></button>
         </article>`).join('')}</div>`
@@ -439,7 +469,7 @@
               <strong>${i + 1}. ${esc(it.title)}</strong>
               <small>${kindOf(it)}</small>
             </button>
-            ${anchorsOf(ev).length > 1 ? (() => { const w = whoOf(ev, it.id); return `<button class="who${w ? '' : ' empty'}" style="--c:${colorOf(ev, w)}" data-action="cycle-who" data-id="${ev.id}" data-value="${it.id}" aria-label="Who reads this">${w ? esc(w) : 'Who?'}</button>`; })() : ''}
+            ${anchorsOf(ev).length > 1 ? (() => { const w = whoOf(ev, it.id); return `<button class="who${w ? '' : ' unset'}" style="--c:${colorOf(ev, w)}" data-action="cycle-who" data-id="${ev.id}" data-value="${it.id}" aria-label="Who reads this">${w ? esc(w) : 'Who?'}</button>`; })() : ''}
             ${i === next && !d ? '<span class="now-tag">Now</span>' : ''}
             <button class="icon-btn sm" data-action="row-menu" data-id="${ev.id}" data-index="${i}" aria-label="More options">⋯</button>
           </li>`;
@@ -537,6 +567,7 @@
 
   function route(keepScroll = false) {
     const [name, arg] = (location.hash.slice(1) || 'home').split('/');
+    if (name === 'import') { history.replaceState(null, '', '#events'); route(); openImport(arg || ''); return; }
     const render = routes[name] || viewHome;
     const navKey = name === 'event' ? 'events' : (routes[name] ? name : 'home');
     $$('[data-nav]').forEach(a => {
@@ -664,15 +695,74 @@
     });
     return [head, ...body].join('\n\n');
   }
+  async function send(data, fallback) {
+    if (navigator.share) {
+      try { await navigator.share(data); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    copyText(fallback);
+  }
+
+  // Event link: the whole event travels inside the link (after #, so it never reaches a server)
+  const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+  const pick = (o, keys) => Object.fromEntries(keys.map(k => [k, o[k]]));
+  const EVENT_KEYS = ['id', 'name', 'type', 'date', 'venue', 'notes', 'anchors'];
+  const ITEM_KEYS = ['id', 'type', 'title', 'content', 'category', 'event', 'language', 'tone'];
+  async function eventLink(ev) {
+    const items = ev.items.map(Store.get).filter(Boolean);
+    const data = { event: { ...pick(ev, EVENT_KEYS), assign: ev.assign || {}, items: items.map(i => i.id) }, items: items.map(i => pick(i, ITEM_KEYS)) };
+    let bytes = new TextEncoder().encode(JSON.stringify(data)), kind = 'j';
+    if (window.CompressionStream) { bytes = await pipe(bytes, new CompressionStream('deflate')); kind = 'z'; }
+    let bin = '';
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return `${location.href.split('#')[0]}#import/${kind}${btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+  }
+  // Links can come from anyone: keep only known fields, as plain text, with safe ids
+  async function readEventLink(code) {
+    let bytes = Uint8Array.from(atob(code.slice(1).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    if (code[0] === 'z') bytes = await pipe(bytes, new DecompressionStream('deflate'));
+    const raw = JSON.parse(new TextDecoder().decode(bytes));
+    const okId = (id) => typeof id === 'string' && /^[\w-]{1,40}$/.test(id);
+    const clean = (o, keys) => Object.fromEntries(keys.map(k => [k, String(o[k] ?? '')]));
+    const items = raw.items.filter(i => okId(i.id) && TYPE[i.type] && i.title && i.content).map(i => clean(i, ITEM_KEYS));
+    const ids = new Set(items.map(i => i.id));
+    if (!okId(raw.event.id) || !raw.event.name) throw new Error('bad event');
+    const event = { ...clean(raw.event, EVENT_KEYS), items: raw.event.items.filter(id => ids.has(id)) };
+    event.assign = Object.fromEntries(Object.entries(raw.event.assign || {}).filter(([id, w]) => ids.has(id) && typeof w === 'string'));
+    return { event, items };
+  }
+
   async function shareEvent(evId) {
     const ev = Store.getEvent(evId);
     if (!ev) return;
-    const text = eventText(ev);
-    if (navigator.share) {
-      try { await navigator.share({ title: ev.name, text }); return; }
-      catch (e) { if (e.name === 'AbortError') return; }
-    }
-    copyText(text);
+    const link = await eventLink(ev);
+    openSheet('Share event', `
+      <div class="options">
+        <button class="option" id="shareLink"><span class="option-icon">${icon('calendar')}</span><span><strong>Send the event</strong><small>Opens in MICSTER on the other phone, with every script</small></span></button>
+        <button class="option" id="shareText"><span class="option-icon">${icon('script')}</span><span><strong>Send as text</strong><small>Plain text to read in WhatsApp</small></span></button>
+      </div>
+      <p class="hint small">The other phone gets a copy. After you change something, send it again to update theirs.</p>`);
+    $('#shareLink').onclick = () => { closeSheet(); send({ title: ev.name, url: link }, link); };
+    $('#shareText').onclick = () => { closeSheet(); send({ title: ev.name, text: eventText(ev) }, eventText(ev)); };
+  }
+
+  async function openImport(code) {
+    let got;
+    try { got = await readEventLink(code); }
+    catch { toast('This link is incomplete. Ask for it again.'); return; }
+    const { event, items } = got;
+    const have = Store.getEvent(event.id);
+    openSheet(have ? 'Update this event?' : 'Add this event?', `
+      <p class="muted sheet-lead"><strong>${esc(event.name)}</strong> · ${plural(event.items.length, 'item')}${event.anchors ? ` · ${esc(event.anchors)}` : ''}</p>
+      <ol class="import-list">${items.map(i => `<li>${esc(i.title)}</li>`).join('')}</ol>
+      ${have ? '<p class="hint small">You already have this event. Its run order and scripts will be replaced with the shared version. Your ticks stay.</p>' : ''}
+      <div class="sheet-foot"><button class="btn btn-primary grow" id="importGo">${icon('check')}<span>${have ? 'Update' : 'Add to My Events'}</span></button></div>`);
+    $('#importGo').onclick = () => {
+      Store.importEvent(event, items);
+      closeSheet();
+      toast(have ? 'Event updated' : 'Event added');
+      if (location.hash === `#event/${event.id}`) rerender(); else location.hash = `#event/${event.id}`;
+    };
   }
 
   function openHostSheet() {
@@ -771,6 +861,13 @@
       Store.saveItem({ ...data, id: form.dataset.id || undefined, type: form.dataset.type });
       toast(form.dataset.id ? 'Changes saved' : 'Added to your library');
       if (live.open) renderLive();
+    }
+
+    if (form.id === 'pasteForm') {
+      const m = data.link.match(/#import\/([\w-]+)/);
+      if (!m) { $('.form-error', form).hidden = false; return; }
+      openImport(m[1]);
+      return;
     }
 
     if (form.id === 'segForm') {
@@ -1118,6 +1215,14 @@
     },
     'live-solo'() { Store.setPref('solo', !Store.pref('solo')); renderLive(); },
     'share-event'(el, evId) { shareEvent(evId); },
+    'paste-event'() {
+      openSheet('Add a shared event', `
+        <form id="pasteForm" class="form" novalidate>
+          <label class="field"><span>Paste the link you received</span><textarea name="link" rows="4" placeholder="https://…#import/…"></textarea></label>
+          <p class="form-error" hidden>This is not a MICSTER event link.</p>
+          <div class="sheet-foot"><button type="submit" class="btn btn-primary grow">Open event</button></div>
+        </form>`);
+    },
     'toggle-done'(el, evId, itemId) {
       const ev = Store.getEvent(evId);
       if (!ev) return;

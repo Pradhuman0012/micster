@@ -57,6 +57,9 @@ The service worker is network-first: online you always get the latest deploy, of
 - Tap the **Who?** tag on a run-order row to cycle: first anchor → second → Both → none.
 - Inside a script, start a line with a name to split it: `Shruti: …`, `P: …` (a unique first letter works), `Both: …`. Lines without a name keep the last speaker.
 - In Live Mode each anchor's lines show in their own colour. Tap **All anchors / Only <you>** under the counter to dim the other anchor's lines.
-- **Share** on the event page sends the whole run order as text (WhatsApp etc.), or copies it where sharing isn't available.
+- **Share → Send the event** makes a link that carries the whole event and its scripts. Opening it (or pasting it under My Events → *Add an event from a shared link*) adds the event on the other phone. Sending it again updates that copy; it is not live sync.
+- **Share → Send as text** sends the run order as plain text.
+- The *Somesh & Pooja — Sangeet* event and its scripts ship with the app (`EVENT_DATA` in `js/scripts.js`), so anyone who opens the site sees them.
+- Live Mode follows the app's light/dark theme.
 - **Sections:** a line like `# Intro`, `# Entry` or `# Exit` shows as a heading on stage. The **+ Intro / Entry / Exit** link in the editor drops in all three with each anchor's name.
 - **Edit while reading:** the ✎ button in Live Mode opens the current script; save and you're back on it.
