@@ -721,6 +721,75 @@ Shruti: "सवाल ध्यान से सुनिए। एक आदम
 (जवाब सुनो)
 
 Pradhuman: "ज़ीरो! वो तो पहले से ही गंजे हैं!"`
+  },
+  {
+    id: 'sq02', category: 'Audience Question', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
+    title: 'सब कुछ फ्री',
+    points: `किसी को stage पर बुलाओ
+**नाम पूछो**
+
+FULL
+
+FULL`,
+    content: `Pradhuman: "अगला सवाल किससे पूछें? आइए, आप stage पर आइए और अपना नाम बताइए!"
+
+Shruti: "अगर दुनिया में सब कुछ free हो जाए, तो आप क्या खरीदोगे?"
+(जवाब सुनो)
+
+Pradhuman: "अरे, जब सब कुछ free है, तो खरीदने की ज़रूरत ही क्या है!"`
+  },
+  {
+    id: 'sq03', category: 'Audience Question', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
+    title: 'बीमार ना पड़ने वाली city',
+    points: `किसी को stage पर बुलाओ
+**नाम पूछो**
+
+FULL
+
+FULL`,
+    content: `Shruti: "अब अगला सवाल! आप आइए stage पर, और सबको अपना नाम बताइए!"
+
+Pradhuman: "India की ऐसी कौन सी city है जो कभी बीमार नहीं पड़ती?"
+(जवाब सुनो)
+
+Shruti: "नासिक! क्योंकि वो तो है ही… ना-sick!"`
+  },
+  {
+    id: 'sq04', category: 'Audience Question', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
+    title: 'रानी और दरवाज़ा',
+    points: `किसी को stage पर बुलाओ
+**नाम पूछो**
+
+FULL
+
+FULL`,
+    content: `Pradhuman: "एक और सवाल! आप stage पर आइए और अपना नाम बताइए!"
+
+Shruti: "अगर रानी नाम की लड़की दरवाज़ा knock करे, तो उसको क्या बोलेंगे?"
+(जवाब सुनो)
+
+Pradhuman: "Knock-रानी… नौकरानी!"`
+  },
+  {
+    id: 'sq05', category: 'Audience Question', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
+    title: '28 days वाले महीने',
+    points: `किसी को stage पर बुलाओ
+**नाम पूछो**
+
+FULL
+
+FULL
+
+FULL`,
+    content: `Shruti: "अगला सवाल! आप stage पर आइए और अपना नाम बताइए!"
+
+Pradhuman: "कुछ महीनों में 30 days होते हैं और कुछ महीनों में 31 days। तो ऐसे कितने महीने हैं जिनमें 28 days होते हैं?"
+(जवाब सुनो)
+
+Shruti: "Are you sure?"
+(रुको)
+
+Pradhuman: "12! क्योंकि 28 days तो हर महीने में होते हैं!"`
   }
 ].map(s => ({ ...s, type: 'script' }));
 
