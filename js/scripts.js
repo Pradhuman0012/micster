@@ -812,6 +812,43 @@ Pradhuman: "Kitchen King? क्यों, ऐसा क्यों? नही�
 (जवाब सुनो)
 
 Shruti: "खड़ा मसाला!"`
+  },
+  {
+    id: 'sq07', category: 'Audience Question', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
+    title: 'एक line, चार languages (Gen Z)',
+    points: `**ये Gen Z के लिए!**
+Stage पर बुलाओ, नाम पूछो
+
+FULL
+
+FULL`,
+    content: `Shruti: "अगला सवाल Gen Z के लिए है! कौन आएगा? Stage पर आइए और अपना नाम बताइए!"
+
+Pradhuman: "वो कौन सा गाना है, जिसकी एक ही line में Hindi, English, Punjabi और Urdu, चारों languages के शब्द आते हैं?"
+(जवाब सुनो)
+
+Shruti: "इश्क दी गली विच No Entry!"`
+  },
+  {
+    id: 'sq08', category: 'Audience Question', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
+    title: 'S से 5 गुण',
+    points: `किसी को stage पर बुलाओ
+**नाम पूछो**
+
+लड़के के लिए लड़की देखने जाते हैं
+गुण देखते हैं
+**S से 5 गुण बताओ!**
+
+सुंदर, सुशील
+संस्कारी, सहनशील
+सुरीली
+**सर्वगुण संपन्न!**`,
+    content: `Pradhuman: "अगला सवाल! आप stage पर आइए और अपना नाम बताइए!"
+
+Shruti: "जब हम लड़के के लिए लड़की देखने जाते हैं, तो उसमें कई गुण देखते हैं, specially वो गुण जो S से start होते हैं। आपको ऐसे 5 गुणों के नाम बताने हैं!"
+(गिनते जाओ)
+
+Pradhuman: "सुंदर, सुशील, संस्कारी, सहनशील, सुरीली और सर्वगुण संपन्न!"`
   }
 ].map(s => ({ ...s, type: 'script' }));
 
