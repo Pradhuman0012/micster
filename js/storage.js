@@ -10,6 +10,8 @@ const Store = (() => {
     seeded: 'micster.seeded'
   };
 
+  const BACKUP = 'micster.backup';
+
   const read = (key, fallback) => {
     try {
       const raw = localStorage.getItem(key);
@@ -135,9 +137,19 @@ const Store = (() => {
     pref: (key) => prefs[key],
     setPref(key, value) { prefs[key] = value; write(K.prefs, prefs); },
 
-    // Wipe everything back to the built-in library
-    reset() {
-      Object.values(K).forEach(k => { try { localStorage.removeItem(k); } catch {} });
+    // Back to exactly what the app ships with. The old data is kept so it can be undone.
+    // Throws if the copy can't be saved, before anything is removed.
+    // keepBackup: nothing of the user's own here, so don't overwrite an earlier copy (e.g. tapped twice).
+    reset(keepBackup) {
+      const keys = Object.values(K).filter(k => k !== K.prefs);
+      if (!keepBackup || !localStorage.getItem(BACKUP)) localStorage.setItem(BACKUP, JSON.stringify(Object.fromEntries(keys.map(k => [k, localStorage.getItem(k)]))));
+      keys.forEach(k => localStorage.removeItem(k));
+      location.reload();
+    },
+    hasBackup: () => { try { return !!localStorage.getItem(BACKUP); } catch { return false; } },
+    undoReset() {
+      Object.entries(JSON.parse(localStorage.getItem(BACKUP))).forEach(([k, v]) => v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v));
+      localStorage.removeItem(BACKUP);
       location.reload();
     }
   };

@@ -63,3 +63,6 @@ The service worker is network-first: online you always get the latest deploy, of
 - Live Mode follows the app's light/dark theme.
 - **Sections:** a line like `# Intro`, `# Entry` or `# Exit` shows as a heading on stage. The **+ Intro / Entry / Exit** link in the editor drops in all three with each anchor's name.
 - **Edit while reading:** the ✎ button in Live Mode opens the current script; save and you're back on it.
+
+## Making two phones match
+My Events → **Match the latest app version** replaces this phone's events, scripts and shayari with what ships in the app. The old data is kept on the phone and *Undo* brings it back.

@@ -295,7 +295,8 @@
 
         <footer class="foot">
           <p>Everything is saved privately on this device.</p>
-          <button class="link" data-action="reset-data">Reset library</button>
+          <button class="link" data-action="reset-data">Match the latest app version</button>
+          ${Store.hasBackup() ? '<button class="link" data-action="undo-reset">Undo: bring my old data back</button>' : ''}
         </footer>
       </div>`;
 
@@ -391,6 +392,8 @@
         <button class="btn btn-primary" data-action="new-event">${icon('plus')}<span>New</span></button>
       </header>
       <button class="link" data-action="paste-event">${icon('listplus')} Add an event from a shared link</button>
+      <button class="link" data-action="reset-data">${icon('check')} Match the latest app version</button>
+      ${Store.hasBackup() ? `<button class="link" data-action="undo-reset">${icon('left')} Undo: bring my old data back</button>` : ''}
       ${events.length ? `<div class="event-list">${events.map(e => `
         <article class="event-card">
           <a class="event-link" href="#event/${e.id}">
@@ -1236,7 +1239,20 @@
     'suggest-flow': (el, id) => suggestFlow(id),
     'close-sheet': () => closeSheet(),
     'reset-data'() {
-      if (confirm('Reset MICSTER? This removes your own entries, edits, favourites and events, and restores the built-in library.')) Store.reset();
+      const own = [...Store.events().filter(e => !EVENT_DATA.some(b => b.id === e.id)).map(e => `Event: ${e.name}`),
+        ...Store.items().filter(i => i.custom).map(i => i.title)];
+      openSheet('Match the latest version?', `
+        <p class="muted sheet-lead">This phone will show exactly the events, scripts and shayari that come with the app, the same as any other phone that does this.</p>
+        ${own.length ? `<p class="hint small">These are your own and will be put away. To keep an event, Share it first:</p>
+        <ol class="import-list">${own.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}
+        <p class="hint small">Your edits, favourites and ticks are put away too. You can undo this from My Events.</p>
+        <div class="sheet-foot"><button class="btn btn-primary grow" id="resetGo">${icon('check')}<span>Match latest version</span></button></div>`);
+      $('#resetGo').onclick = () => {
+        try { Store.reset(!own.length); } catch { closeSheet(); toast('Could not save a copy of your data, so nothing was changed.'); }
+      };
+    },
+    'undo-reset'() {
+      if (confirm('Bring back your old data? Anything added since then will be removed.')) Store.undoReset();
     },
 
     // Live Mode controls
