@@ -286,7 +286,20 @@ Pradhuman: "लेकिन अब बड़े हो गए हैं, सम�
 
 Shruti: "तो देखते हैं कि आज इन दोनों का dance कैसा रहता है। पढ़ाई और शरारतों के बाद अब dance floor पर इनका talent देखने का समय है!"
 
-Pradhuman: "Let's hear a huge round of applause for Krish and Laksh! The stage is all yours, boys!"`
+Pradhuman: "Let's hear a huge round of applause for Krish and Laksh! The stage is all yours, boys!"
+
+# Exit
+Pradhuman: "वाह! Krish और Laksh, मान गए! ज़ोरदार तालियाँ इन दोनों के लिए!"
+
+Shruti: "लक्ष्य, सच बताना, JEE ज़्यादा मुश्किल है या ये dance steps?"
+
+(जवाब सुनो)
+
+Pradhuman: "और कृष, practice में सबसे ज़्यादा शरारत किसने की?"
+
+(जवाब सुनो)
+
+Shruti: "पढ़ाई हो या शरारत, आज दोनों भाई full marks लेकर जा रहे हैं!"`
   },
   {
     id: 'sp04', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Energetic',
@@ -313,7 +326,19 @@ Pradhuman: "आज तो इनका जोश और energy देखने �
 
 Shruti: "तो तैयार हो जाइए एक शानदार performance के लिए!"
 
-Pradhuman: "Let's welcome our very own Alka Mummy and Delhi Papa with a huge round of applause!"`
+Pradhuman: "Let's welcome our very own Alka Mummy and Delhi Papa with a huge round of applause!"
+
+# Exit
+Shruti: "क्या बात है! एक बार फिर ज़ोरदार तालियाँ Alka Mummy और Delhi Papa के लिए!"
+
+Pradhuman: "Papa जी, सच बताइए, ये steps किसने सिखाए, आपने या Mummy ने?"
+
+(जवाब सुनो)
+
+Shruti: "इस बात पर एक शायरी तो बनती है!"
+
+Pradhuman: "हमारे पापा जी रोज़ सुबह नाश्ते में खाते बादाम हैं,
+और आज भी हमारे पापा जी का दिल जोरू का गुलाम है!"`
   },
   {
     id: 'sp05', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
@@ -345,7 +370,21 @@ Shruti: "मतलब गाना कोई भी हो और dance floor �
 
 Pradhuman: "तो आज फिर देखते हैं इनका वही signature अंदाज़!"
 
-Shruti: "DJ, the floor is all yours! Dimple Chachi and Pinku Chacha!"`
+Shruti: "DJ, the floor is all yours! Dimple Chachi and Pinku Chacha!"
+
+# Exit
+Pradhuman: "ये थे हमारे Dimple Chachi और Pinku Chacha! Signature अंदाज़ दिखा कि नहीं दिखा?"
+
+Shruti: "Pinku Chacha, वो वाला step एक बार फिर करके दिखाएँगे?"
+
+(step देखो, तालियाँ बजवाओ)
+
+Pradhuman: "Chachi, घर में नचाता कौन है, आप या चाचा?"
+
+(जवाब सुनो)
+
+Shruti: "जैसे चाय में स्वाद बढ़ा देती है इलायची,
+वैसे ही संगीत की शान बढ़ा गए हमारे चाचा और चाची!"`
   },
   {
     id: 'sp06', category: 'Couple Introduction', event: 'Sangeet', language: 'Hinglish', tone: 'Energetic',
@@ -390,7 +429,16 @@ Come on everyone, let's count together!
 DJ, DROP THE BEAT!
 
 # Welcome
-Make some noise! Zordaar taaliyon aur dher saare pyaar ke saath welcome kijiye hamari beautiful Bride POOJA aur hamare handsome Groom SOMESH ka!`
+Make some noise! Zordaar taaliyon aur dher saare pyaar ke saath welcome kijiye hamari beautiful Bride POOJA aur hamare handsome Groom SOMESH ka!
+
+# Exit
+Shruti: "Wow! क्या entry थी! एक बार फिर ज़ोरदार तालियाँ Pooja जी और Somesh जी के लिए!"
+
+Pradhuman: "बस एक सवाल, आज ज़्यादा nervous कौन है, Somesh जी या Pooja जी?"
+
+(जवाब सुनो)
+
+Both: "अब आप दोनों अपनी जगह लीजिए, क्योंकि आज की ये शाम सिर्फ आपके नाम है!"`
   },
   {
     id: 'sp07', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
@@ -415,7 +463,20 @@ Pradhuman: "हर शादी में मम्मी और aunty हमस
 
 Shruti: "और आप सब तालियों से साथ दीजिए, energy ज़रा भी कम नहीं होनी चाहिए!"
 
-Pradhuman: "Please put your hands together for Annu Aunty जी and Alka Mummy!"`
+Pradhuman: "Please put your hands together for Annu Aunty जी and Alka Mummy!"
+
+# Exit
+Shruti: "वाह! आज पता चला कि असली dancers कौन हैं!"
+
+Pradhuman: "Annu Aunty जी, practice में dance कितना हुआ और बातें कितनी?"
+
+(जवाब सुनो)
+
+Shruti: "और Alka Mummy, सच-सच बताइए, किसके steps ज़्यादा perfect थे?"
+
+(जवाब सुनो)
+
+Pradhuman: "अब कोई ये मत कहना कि dance सिर्फ बच्चों का काम है! एक बार फिर ज़ोरदार तालियाँ!"`
   },
   {
     id: 'sp08', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Warm',
@@ -440,7 +501,20 @@ Shruti: "और भाई की शादी में बहन dance ना �
 
 Pradhuman: "तो अब सबकी नज़रें stage पर, क्योंकि अगले कुछ मिनट सिर्फ और सिर्फ इनके नाम हैं!"
 
-Shruti: "ज़ोरदार तालियों से स्वागत कीजिए हमारी प्यारी Gattu का!"`
+Shruti: "ज़ोरदार तालियों से स्वागत कीजिए हमारी प्यारी Gattu का!"
+
+# Exit
+Pradhuman: "Gattu, दिल जीत लिया! ज़ोरदार तालियाँ!"
+
+Shruti: "Gattu, अब भाई की एक ऐसी बात बताओ जो भाभी को अभी तक नहीं पता!"
+
+(जवाब सुनो)
+
+Pradhuman: "और Somesh जी, इतने प्यारे dance के बदले बहन को gift क्या मिलेगा?"
+
+(जवाब सुनो)
+
+Shruti: "सबने सुन लिया है, अब आप मुकर नहीं सकते!"`
   },
   {
     id: 'sp09', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Energetic',
@@ -461,7 +535,20 @@ Shruti: "अकेले stage संभालने के लिए चाह�
 
 Pradhuman: "तो अपने-अपने phone के camera on कर लीजिए, क्योंकि ये performance miss करने वाली नहीं है!"
 
-Shruti: "Roll the track, DJ! Please welcome, Somila Aunty!"`
+Shruti: "Roll the track, DJ! Please welcome, Somila Aunty!"
+
+# Exit
+Shruti: "Somila Aunty, आपने तो stage पर आग लगा दी!"
+
+Pradhuman: "ये गाना आपने खुद चुना था या किसी ने चुनवाया?"
+
+(जवाब सुनो)
+
+Shruti: "जाने से पहले एक छोटा सा step हम दोनों को भी सिखा दीजिए!"
+
+(साथ में step करो)
+
+Pradhuman: "एक बार फिर ज़ोरदार तालियाँ, Somila Aunty के लिए!"`
   },
   {
     id: 'sp10', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Romantic',
@@ -487,7 +574,20 @@ Shruti: "कल से ये दोनों ज़िंदगी के ह�
 
 Pradhuman: "Somesh जी, बस एक सलाह है। Step भूल जाएँ तो Pooja जी को देख लीजिएगा। शादी के बाद भी यही काम आएगा!"
 
-Both: "So everyone, make some noise for our beautiful Bride Pooja and our handsome Groom Somesh!"`
+Both: "So everyone, make some noise for our beautiful Bride Pooja and our handsome Groom Somesh!"
+
+# Exit
+Pradhuman: "वाह! सच में, नज़रें हटाना मुश्किल था!"
+
+Shruti: "Pooja जी, practice में सबसे ज़्यादा steps कौन भूला?"
+
+(जवाब सुनो)
+
+Pradhuman: "और Somesh जी, Pooja जी के लिए बस एक line, यहीं, सबके सामने!"
+
+(जवाब सुनो, शोर मचवाओ)
+
+Both: "इस जोड़ी को किसी की नज़र ना लगे! एक बार फिर ज़ोरदार तालियाँ Pooja और Somesh के लिए!"`
   },
   {
     id: 'sp11', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
@@ -512,7 +612,20 @@ Shruti: "मतलब अब mic नीचे और dance शुरू!"
 
 Pradhuman: "बस एक ही request है। Dance अच्छा लगे तो ज़ोर से तालियाँ बजाइए, और अच्छा ना लगे तो और भी ज़ोर से!"
 
-Both: "DJ, अब हम आपके हवाले! Play our track!"`
+Both: "DJ, अब हम आपके हवाले! Play our track!"
+
+# Exit
+Shruti: "एक minute… पहले साँस तो लेने दीजिए!"
+
+Pradhuman: "तो बताइए, pass हुए या fail? जिन्हें अच्छा लगा, ज़रा शोर मचाइए!"
+
+(शोर का इंतज़ार करो)
+
+Shruti: "वैसे बीच में step कौन भूला था, वो भी बता दूँ?"
+
+Pradhuman: "वो भूला नहीं था, वो मेरा नया step था!"
+
+Both: "चलिए, mic वापस हमारे हाथ में, और अब फिर से आपकी बारी!"`
   },
   {
     id: 'sp12', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
@@ -538,7 +651,20 @@ Pradhuman: "और अगर बीच में किसी का step अल
 
 Shruti: "तो सीटियाँ और तालियाँ तैयार रखिए, क्योंकि अब पूरी की पूरी gang आ रही है!"
 
-Both: "Make some noise for the cousins! The stage is all yours!"`
+Both: "Make some noise for the cousins! The stage is all yours!"
+
+# Exit
+Pradhuman: "क्या energy थी! एक बार ज़ोरदार शोर हमारे cousins के लिए!"
+
+Shruti: "अब सच बताओ, practice में सबसे late कौन आता था? तीन गिनते ही सब उँगली उठाओ! One, two, three!"
+
+(जिस पर उँगली उठे, उसे आगे बुलाओ)
+
+Pradhuman: "तो सज़ा ये है कि अब आप एक step अकेले करके दिखाएँगे!"
+
+(step देखो)
+
+Both: "One more time, make some noise for the cousins!"`
   }
 ].map(s => ({ ...s, type: 'script' }));
 

@@ -41,10 +41,16 @@ const Store = (() => {
   }
   const fresh = SEEDS.filter(s => !seeded.includes(s.id) && !items.some(i => i.id === s.id));
   items = [...items, ...fresh];
+  // Exits shipped after the script itself: added once, only where the words are untouched and no exit is written
+  const lateExits = SCRIPT_DATA.filter(s => s.content.includes('\n\n# Exit\n'));
+  lateExits.filter(s => !seeded.includes(`exit-${s.id}`)).forEach(s => {
+    const entry = s.content.split('\n\n# Exit\n')[0].trim();
+    items = items.map(i => i.id === s.id && i.content.trim() === entry ? { ...i, content: s.content } : i);
+  });
   write(K.items, items);
   const storedEvents = read(K.events, []);
   const freshEvents = EVENT_DATA.filter(e => !seeded.includes(e.id) && !storedEvents.some(x => x && x.id === e.id));
-  write(K.seeded, [...SEEDS, ...EVENT_DATA].map(s => s.id));
+  write(K.seeded, [...[...SEEDS, ...EVENT_DATA].map(s => s.id), ...lateExits.map(s => `exit-${s.id}`)]);
   let favs = read(K.favs, []).filter(id => items.some(item => item.id === id));
   let recent = read(K.recent, []).filter(id => items.some(item => item.id === id));
   // Events saved by older versions: anchors were a list, and the opening sat outside the run order
