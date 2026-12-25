@@ -168,6 +168,28 @@ Have a wonderful evening and a safe journey home.`
   {
     id: 's23', category: 'Opening & Welcome', event: 'Sangeet', language: 'Hinglish', tone: 'Energetic',
     title: 'Mahila Sangeet Opening — Tamboli Family',
+    points: `**Tamboli family** welcome
+मैं Shruti, स्वागत
+**जय श्री कृष्ण!**
+
+मैं Pradhuman
+जिस पल का इंतज़ार था
+**लड़की वाले, शोर मचाइए!**
+
+**लड़की वालों में जोश कम है!**
+
+अब लड़के वालों का check
+**3, 2, 1, make noise!**
+
+Wonderful! एक ही विनती
+हल्दी में जो हंगामा किया
+**संगीत में सौ गुना ज़्यादा!**
+
+कुर्सी की पेटी बाँध लीजिए
+खूबसूरत evening
+**Pooja जी, Somesh जी!**
+
+FULL`,
     content: `# Opening
 Shruti: Ladies and gentlemen, boys and girls, a very warm welcome on behalf of the Tamboli family!
 मैं Shruti, आप सभी का Tamboli family की ओर से तहे दिल से स्वागत करती हूँ, अभिनंदन करती हूँ।
@@ -208,6 +230,14 @@ Pradhuman: "Wow! Kya beautiful performance thi! Vanshika aur Gattu, you both wer
   {
     id: 'sp02', category: 'Opening & Welcome', event: 'Sangeet', language: 'Hinglish', tone: 'Formal',
     title: 'Ganesh Vandana — Vanshika & Gattu',
+    points: `Beginning = blessing
+बात शादी की
+**पहले Ganpati Bappa!**
+
+Evening की शुरुआत
+**Bappa का आशीर्वाद**
+
+FULL`,
     content: `Pradhuman: "Every beautiful beginning deserves a blessing, aur jab baat shaadi ki ho, toh sabse pehle yaad aate hain hamare Ganpati Bappa!"
 
 "Toh aaj ki is beautiful evening ki shuruaat karte hain Bappa ke aashirwad ke saath."
@@ -222,6 +252,28 @@ Pradhuman: "Wow! What a beautiful start to the evening! Vanshika aur Gattu, you 
   {
     id: 'sp03', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
     title: 'Krish & Laksh',
+    points: `दो भाइयों की जोड़ी
+बचपन से मशहूर
+**खूबियाँ एकदम अलग!**
+
+एक तरफ **लक्ष्य**
+JEE की तैयारी
+**हमेशा topper**
+
+दूसरी तरफ **कृष**
+पढ़ाई से ज़्यादा शरारतें
+**नए-नए experiments**
+
+सुना है बचपन में…
+**घर में आग लगा चुके हैं!**
+
+अब बड़े और समझदार
+**पुरानी फाइलें मत खोलना!**
+
+पढ़ाई और शरारतों के बाद
+**अब dance का talent**
+
+FULL`,
     content: `Pradhuman: "अब बारी है उन दो भाइयों की, जिनकी जोड़ी बचपन से ही काफी मशहूर रही है। लेकिन दोनों की खूबियाँ एकदम अलग-अलग हैं!"
 
 Shruti: "एक तरफ हैं लक्ष्य, जो आजकल JEE की तैयारी में लगे हुए हैं। बचपन से ही पढ़ाई में काफी अच्छे रहे हैं और हमेशा topper की list में रहे हैं!"
@@ -239,6 +291,20 @@ Pradhuman: "Let's hear a huge round of applause for Krish and Laksh! The stage i
   {
     id: 'sp04', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Energetic',
     title: 'Alka Mummy & Delhi Papa',
+    // Stage points: one per paragraph of the entry, in order. FULL = say that paragraph word for word
+    points: `Family की वो जोड़ी
+कई शादियों में dance
+**सबका दिल जीता**
+
+दूसरों की शादी में dance
+**आज तो घर की शादी!**
+
+जोश + energy
+**कोई बहाना नहीं!**
+
+तैयार हो जाइए
+
+FULL`,
     content: `Pradhuman: "अब बारी है हमारी family की उस जोड़ी की, जिनका dance आपने कई शादियों में देखा होगा और हर बार इन्होंने अपनी performance से सबका दिल जीता है!"
 
 Shruti: "और जब ये दूसरों की शादियों में इतना शानदार dance करते हैं, तो सोचिए आज तो घर की शादी है!"
@@ -252,6 +318,23 @@ Pradhuman: "Let's welcome our very own Alka Mummy and Delhi Papa with a huge rou
   {
     id: 'sp05', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
     title: 'Dimple Chachi & Pinku Chacha',
+    points: `एक ऐसी जोड़ी
+Dance को पहचान की
+**ज़रूरत नहीं!**
+
+**Dimple Chachi** शानदार
+**Pinku Chacha** निराले!
+
+कितनी भी भीड़ हो
+Pinku Chacha के moves
+**अपना ही style!**
+
+गाना कोई भी हो
+**नज़रें Pinku Chacha पर!**
+
+**वही signature अंदाज़!**
+
+FULL`,
     content: `Pradhuman: "अब बारी है एक ऐसी जोड़ी की, जिनका dance किसी पहचान का मोहताज नहीं है!"
 
 Shruti: "Dimple Chachi तो शानदार dance करती ही हैं, लेकिन Pinku Chacha की तो बात ही निराली है!"
@@ -267,6 +350,28 @@ Shruti: "DJ, the floor is all yours! Dimple Chachi and Pinku Chacha!"`
   {
     id: 'sp06', category: 'Couple Introduction', event: 'Sangeet', language: 'Hinglish', tone: 'Energetic',
     title: 'Couple Entry — Pooja & Somesh',
+    points: `**Are you all ready?**
+
+Woh ghadi aa gayi
+**Besabri se intezaar!**
+
+Seats lijiye
+Phones ready
+**Nazrein gate par!**
+
+Entry hone wali hai
+**Special couple ki!**
+
+Taaliyan loud
+**Cheers even louder!**
+
+**Let's count together!**
+
+FULL
+
+FULL
+
+FULL`,
     content: `Ladies and gentlemen, are you all ready?
 
 Woh ghadi aa chuki hai jiska hum sabhi ko besabri se intezaar tha!
@@ -286,6 +391,154 @@ DJ, DROP THE BEAT!
 
 # Welcome
 Make some noise! Zordaar taaliyon aur dher saare pyaar ke saath welcome kijiye hamari beautiful Bride POOJA aur hamare handsome Groom SOMESH ka!`
+  },
+  {
+    id: 'sp07', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
+    title: 'Annu Aunty Ji & Alka Mummy',
+    points: `**मस्ती भी, जोश भी!**
+
+एक तरफ **Annu Aunty जी**
+दूसरी तरफ **Alka Mummy**
+
+"बेटा, जाओ dance करो!"
+**आज हमारी बारी कहने की!**
+
+तालियों से साथ दीजिए
+**Energy कम ना हो!**
+
+FULL`,
+    content: `Pradhuman: "अब stage पर आ रही है एक ऐसी जोड़ी, जिसमें मस्ती भी है और dance का पूरा जोश भी!"
+
+Shruti: "एक तरफ हैं हमारी प्यारी Annu Aunty जी, और दूसरी तरफ हैं हमारी अपनी Alka Mummy!"
+
+Pradhuman: "हर शादी में मम्मी और aunty हमसे कहती हैं, 'बेटा, जाओ dance करो!' आज हमारी बारी है कहने की — मम्मी, aunty, अब stage आपका है!"
+
+Shruti: "और आप सब तालियों से साथ दीजिए, energy ज़रा भी कम नहीं होनी चाहिए!"
+
+Pradhuman: "Please put your hands together for Annu Aunty जी and Alka Mummy!"`
+  },
+  {
+    id: 'sp08', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Warm',
+    title: 'Gattu — Solo Dance',
+    points: `दूल्हे राजा, ध्यान से देखिए
+**ये खास आपके लिए!**
+
+FULL
+
+भाई की शादी
+**बहन dance ना करे?**
+
+**सबकी नज़रें stage पर!**
+
+FULL`,
+    content: `Shruti: "दूल्हे राजा, ये performance ज़रा ध्यान से देखिएगा, क्योंकि ये खास आपके लिए है!"
+
+Pradhuman: "दूल्हे राजा, आपकी ज़िंदगी में है एक बहुत ही कीमती गहना,
+वो है आपकी लाडली बहना!"
+
+Shruti: "और भाई की शादी में बहन dance ना करे, ऐसा तो हो ही नहीं सकता!"
+
+Pradhuman: "तो अब सबकी नज़रें stage पर, क्योंकि अगले कुछ मिनट सिर्फ और सिर्फ इनके नाम हैं!"
+
+Shruti: "ज़ोरदार तालियों से स्वागत कीजिए हमारी प्यारी Gattu का!"`
+  },
+  {
+    id: 'sp09', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Energetic',
+    title: 'Somila Aunty — Solo Dance',
+    points: `Stage एक, spotlight एक
+**Star भी एक!**
+
+Solo = confidence
+**Somila Aunty में भरपूर!**
+
+Camera on कर लीजिए
+**Miss मत करना!**
+
+FULL`,
+    content: `Pradhuman: "अब बारी है एक solo performance की। Stage एक, spotlight एक, और star भी एक!"
+
+Shruti: "अकेले stage संभालने के लिए चाहिए confidence, और वो हमारी Somila Aunty में भरपूर है!"
+
+Pradhuman: "तो अपने-अपने phone के camera on कर लीजिए, क्योंकि ये performance miss करने वाली नहीं है!"
+
+Shruti: "Roll the track, DJ! Please welcome, Somila Aunty!"`
+  },
+  {
+    id: 'sp10', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Romantic',
+    title: 'Pooja & Somesh — Couple Dance',
+    points: `**जिसका सबको इंतज़ार है!**
+
+शाम इनके नाम
+**अब stage भी इनके नाम!**
+
+कल से ज़िंदगी साथ-साथ
+**आज dance साथ-साथ!**
+
+Somesh जी, एक सलाह
+Step भूलें? Pooja जी को देखें
+**शादी के बाद भी यही!**
+
+FULL`,
+    content: `Shruti: "अब वो performance, जिसका इंतज़ार यहाँ बैठे हर एक इंसान को है!"
+
+Pradhuman: "आज की शाम जिनके नाम है, अब ये stage भी उन्हीं के नाम होने वाला है!"
+
+Shruti: "कल से ये दोनों ज़िंदगी के हर कदम पर साथ होंगे, और आज dance के हर कदम पर साथ हैं!"
+
+Pradhuman: "Somesh जी, बस एक सलाह है। Step भूल जाएँ तो Pooja जी को देख लीजिएगा। शादी के बाद भी यही काम आएगा!"
+
+Both: "So everyone, make some noise for our beautiful Bride Pooja and our handsome Groom Somesh!"`
+  },
+  {
+    id: 'sp11', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
+    title: 'Pradhuman & Shruti — Our Dance',
+    points: `अब तक सबको बुलाया
+**Mic पकड़कर खुद बचे!**
+
+अब बचना मुश्किल
+**अगली performance… हमारी!**
+
+**Mic नीचे, dance शुरू!**
+
+अच्छा लगे तो ज़ोर से तालियाँ
+**ना लगे तो और ज़ोर से!**
+
+FULL`,
+    content: `Shruti: "अब तक हम सबको stage पर बुला रहे थे, और खुद mic पकड़कर आराम से बच रहे थे!"
+
+Pradhuman: "लेकिन अब बचना मुश्किल है, क्योंकि अगली performance है… हमारी!"
+
+Shruti: "मतलब अब mic नीचे और dance शुरू!"
+
+Pradhuman: "बस एक ही request है। Dance अच्छा लगे तो ज़ोर से तालियाँ बजाइए, और अच्छा ना लगे तो और भी ज़ोर से!"
+
+Both: "DJ, अब हम आपके हवाले! Play our track!"`
+  },
+  {
+    id: 'sp12', category: 'Performance Introduction', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
+    title: 'Cousins — Group Dance',
+    points: `शादी में रिश्तेदार बहुत
+**असली रौनक cousins!**
+
+Plan बना, बिगड़ा, फिर बना
+**Practice भी हुई होगी!**
+
+किसी का step अलग दिखे
+**गलती नहीं, उसका solo है!**
+
+सीटियाँ, तालियाँ तैयार
+**पूरी gang आ रही है!**
+
+FULL`,
+    content: `Pradhuman: "शादी में रिश्तेदार तो बहुत होते हैं, लेकिन असली रौनक लाते हैं cousins!"
+
+Shruti: "Cousins का plan बनता है, बिगड़ता है, फिर बनता है। उम्मीद है आज के लिए practice भी हुई होगी!"
+
+Pradhuman: "और अगर बीच में किसी का step अलग दिखे, तो समझ लीजिए वो गलती नहीं है, वो उसका solo है!"
+
+Shruti: "तो सीटियाँ और तालियाँ तैयार रखिए, क्योंकि अब पूरी की पूरी gang आ रही है!"
+
+Both: "Make some noise for the cousins! The stage is all yours!"`
   }
 ].map(s => ({ ...s, type: 'script' }));
 
@@ -293,8 +546,8 @@ Make some noise! Zordaar taaliyon aur dher saare pyaar ke saath welcome kijiye h
 const EVENT_DATA = [
   {
     id: 'e-somesh-pooja', name: 'Somesh & Pooja — Sangeet', type: 'Sangeet', date: '', venue: '', notes: '',
-    anchors: 'Pradhuman, Shruti', items: ['s23', 'sp06', 'sp02', 'sp03', 'sp04', 'sp05'],
-    assign: { s23: 'Both', sp06: 'Both', sp02: 'Pradhuman', sp03: 'Both', sp04: 'Both', sp05: 'Both' }, done: []
+    anchors: 'Pradhuman, Shruti', items: ['s23', 'sp06', 'sp02', 'sp03', 'sp04', 'sp05', 'sp07', 'sp08', 'sp09', 'sp10', 'sp11', 'sp12'],
+    assign: { s23: 'Both', sp06: 'Both', sp02: 'Pradhuman', sp03: 'Both', sp04: 'Both', sp05: 'Both', sp07: 'Both', sp08: 'Both', sp09: 'Both', sp10: 'Both', sp11: 'Both', sp12: 'Both' }, done: []
   }
 ];
 

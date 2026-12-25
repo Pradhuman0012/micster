@@ -69,3 +69,6 @@ My Events → **Match the latest app version** replaces this phone's events, scr
 
 ## Exit after a performance
 Every performer, family, couple and call-on-stage script, and every script you write yourself, has an **After the performance** block: below the script in Live Mode, on its card in Scripts, and as its own box in the editor. Tap it to write exit lines, or add a shayari or a question. It is saved in the same script under a `# Exit` heading, so it is shared along with the event. Scripts of other kinds get the block when they contain a `# Exit` heading.
+
+## Stage points
+Live Mode has a **Points / Full** switch for scripts that have points: a few cue words for each paragraph, so the anchor can look up and speak. Tap a point to see its full words. Points are edited in the script's own editor, one per paragraph with an empty line between them; `FULL` shows that paragraph word for word. They travel with the event link.

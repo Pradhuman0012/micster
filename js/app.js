@@ -63,6 +63,16 @@
     });
     return blocks.filter(b => b.head || b.text.trim()).map(b => b.head ? b : { ...b, text: b.text.trim() });
   }
+  const anchorEvent = () => Store.events().find(e => anchorsOf(e).length > 1);
+  // Headings and spoken paragraphs of a script, in order
+  const entryParas = (ev, text, who = null) => speakerBlocks(ev, text, who)
+    .flatMap(b => b.head ? [b] : b.text.split(/\n\s*\n/).map(t => ({ who: b.who, text: t.trim() })));
+  // Own points win; the shipped ones apply only while the words are still the shipped words
+  function pointsOf(it) {
+    if (typeof it.myPoints === 'string') return it.myPoints;
+    const s = SCRIPT_DATA.find(x => x.id === it.id && x.points);
+    return s && splitExit(s.content).entry.trim() === splitExit(it.content).entry.trim() ? s.points : '';
+  }
   // Exit part: what the anchor says once the performers finish. It lives in the script text under "# Exit".
   const CALL_UPS = ['Performance Introduction', 'Couple Introduction', 'Family Introduction', 'Call on Stage'];
   const EXIT_HEAD = /^[ \t]*#+[ \t]*[^\n]*(?:exit|after|ke baad|के बाद)[^\n]*$/im;
@@ -668,7 +678,10 @@
           <small class="field-hint">Two anchors? Start a line with the name — <b>Shruti:</b> … or <b>Both:</b> … Each anchor's lines get their own colour on stage. A line like <b># Entry</b> becomes a section heading.</small></label>
         ${exitBox ? sectionsBtn.replace(' / Exit', '') : sectionsBtn}
         ${exitBox ? `<label class="field exit-field"><span>After the performance · Exit</span>
-          <textarea name="exit" rows="5" placeholder="${EXIT_PLACEHOLDER}">${esc(parts.exit || '')}</textarea></label>` : ''}
+          <textarea name="exit" rows="5" placeholder="${EXIT_PLACEHOLDER}">${esc(parts.exit || '')}</textarea></label>
+        <label class="field"><span>Stage points</span>
+          <textarea name="points" rows="6" placeholder="A few cue words for each paragraph…">${esc(pointsOf(it))}</textarea>
+          <small class="field-hint">One point for each paragraph of the script, in the same order, with an empty line between points. Write <b>FULL</b> to see that paragraph word for word. <b>**words**</b> become bold.</small></label>` : ''}
         <div class="field-grid">
           <label class="field"><span>Category</span><select name="category" class="select">${options(T.cats, it.category)}</select></label>
           <label class="field"><span>Event</span><select name="event" class="select">${options(['All Events', ...EVENT_TYPES], it.event)}</select></label>
@@ -780,7 +793,7 @@
   const ITEM_KEYS = ['id', 'type', 'title', 'content', 'category', 'event', 'language', 'tone'];
   async function eventLink(ev) {
     const items = ev.items.map(Store.get).filter(Boolean);
-    const data = { event: { ...pick(ev, EVENT_KEYS), assign: ev.assign || {}, items: items.map(i => i.id) }, items: items.map(i => pick(i, ITEM_KEYS)) };
+    const data = { event: { ...pick(ev, EVENT_KEYS), assign: ev.assign || {}, items: items.map(i => i.id) }, items: items.map(i => ({ ...pick(i, ITEM_KEYS), myPoints: i.myPoints })) };
     let bytes = new TextEncoder().encode(JSON.stringify(data)), kind = 'j';
     if (window.CompressionStream) { bytes = await pipe(bytes, new CompressionStream('deflate')); kind = 'z'; }
     let bin = '';
@@ -794,7 +807,8 @@
     const raw = JSON.parse(new TextDecoder().decode(bytes));
     const okId = (id) => typeof id === 'string' && /^[\w-]{1,40}$/.test(id);
     const clean = (o, keys) => Object.fromEntries(keys.map(k => [k, String(o[k] ?? '')]));
-    const items = raw.items.filter(i => okId(i.id) && TYPE[i.type] && i.title && i.content).map(i => clean(i, ITEM_KEYS));
+    const items = raw.items.filter(i => okId(i.id) && TYPE[i.type] && i.title && i.content)
+      .map(i => ({ ...clean(i, ITEM_KEYS), myPoints: typeof i.myPoints === 'string' ? i.myPoints : undefined }));
     const ids = new Set(items.map(i => i.id));
     if (!okId(raw.event.id) || !raw.event.name) throw new Error('bad event');
     const event = { ...clean(raw.event, EVENT_KEYS), items: raw.event.items.filter(id => ids.has(id)) };
@@ -927,8 +941,18 @@
     Object.keys(data).forEach(k => { data[k] = String(data[k]).trim(); });
 
     if (form.id === 'itemForm') {
-      if (!data.title || !data.content) { $('.form-error', form).hidden = false; return; }
-      const { exit, ...fields } = data;
+      const err = $('.form-error', form);
+      if (!data.title || !data.content) { err.textContent = 'Please add a title and the text.'; err.hidden = false; return; }
+      const { exit, points, ...fields } = data;
+      const old = form.dataset.id && Store.get(form.dataset.id);
+      if (points) {
+        const paras = entryParas(anchorEvent(), data.content).filter(b => !b.head).length;
+        const n = points.split(/\n\s*\n/).length;
+        if (n > paras) { err.textContent = `There are ${n} points but only ${paras} paragraphs in the script. Remove the extra points.`; err.hidden = false; return; }
+      }
+      // Kept as the anchor's own only once points or words change, so untouched scripts follow the app
+      if (points !== undefined && (points || (old && pointsOf(old))) &&
+        (!old || points !== pointsOf(old).trim() || data.content !== splitExit(old.content).entry.trim())) fields.myPoints = points;
       Store.saveItem({ ...fields, content: withExit(data.content, exit), id: form.dataset.id || undefined, type: form.dataset.type });
       toast(form.dataset.id ? 'Changes saved' : 'Added to your library');
       if (live.open) renderLive();
@@ -1061,8 +1085,29 @@
           return `<p class="say${solo && !mine ? ' other' : ''}" style="--c:${colorOf(ev, b.who)}">${b.who ? `<span class="say-who">${esc(b.who)}</span>` : ''}${esc(b.text)}</p>`;
         }).join('')
       : `<p class="say plain">${esc(text)}</p>`;
+    // Points: a few cue words per paragraph, tap one for the full words
+    const points = pointsOf(it).split(/\n\s*\n/).filter(p => p.trim());
+    const hasPoints = points.length > 0;
+    const pointsOn = hasPoints && Store.pref('points') !== false;
+    const cueEv = duo ? ev : anchorEvent();
+    const cues = () => {
+      let i = 0, last = null;
+      return entryParas(cueEv, parts.entry, who).map(b => {
+        if (b.head) { last = null; return `<h3 class="say-head">${esc(b.head)}</h3>`; }
+        const cue = points[i++];
+        const dim = solo && b.who && b.who !== 'Both' && b.who !== me ? ' other' : '';
+        const attrs = `class="say point${dim}" style="--c:${colorOf(cueEv, b.who)}"`;
+        const name = b.who && b.who !== last ? `<span class="say-who">${esc(b.who)}</span>` : '';
+        last = b.who;
+        return cue && !/^\s*full\s*$/i.test(cue)
+          ? `<details ${attrs}><summary>${name}${esc(cue.trim()).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</summary><p>${esc(b.text)}</p></details>`
+          : `<p ${attrs}>${name}${esc(b.text)}</p>`;
+      }).join('');
+    };
+    $('#livePoints').hidden = !hasPoints;
+    $$('#livePoints button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.value === 'points') === pointsOn));
     $('#liveExitJump').hidden = !hasExit;
-    $('#liveText').innerHTML = say(parts.entry) + (hasExit ? `
+    $('#liveText').innerHTML = (pointsOn ? cues() : say(parts.entry)) + (hasExit ? `
       <section class="exit-block" id="liveExit">
         <header><h3>${icon('mic')} After the performance</h3>${parts.exit ? `<button data-action="edit-exit" data-id="${it.id}">${icon('edit')} Edit</button>` : ''}</header>
         ${parts.exit ? say(parts.exit) : `<button class="exit-empty" data-action="edit-exit" data-id="${it.id}"><strong>${icon('plus')} Exit script / Exit shayari</strong><small>${EXIT_PLACEHOLDER}</small></button>`}
@@ -1300,6 +1345,7 @@
       Store.saveEvent({ ...ev, assign });
       rerender();
     },
+    'live-points'(el, id, value) { Store.setPref('points', value === 'points'); renderLive(); },
     'live-solo'() { Store.setPref('solo', !Store.pref('solo')); renderLive(); },
     'share-event'(el, evId) { shareEvent(evId); },
     'paste-event'() {

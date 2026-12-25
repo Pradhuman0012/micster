@@ -976,3 +976,15 @@ body:not(.on-home) .page-head, body:not(.on-home) .library-head { padding-right:
 .card-exit small { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1; overflow:hidden; overflow-wrap:anywhere; font-size:13px; color:var(--muted); }
 .exit-field { padding:14px; border:1.5px solid var(--gold-line); border-radius:14px; background:var(--gold-soft); }
 .exit-field > span { color:var(--gold); }
+
+/* Points / Full: cue words on stage, tap one for its full line */
+.live-points { display:inline-flex; margin:12px 8px 0 0; padding:3px; border-radius:999px; background:var(--gold-soft); vertical-align:top; }
+.live-points[hidden] { display:none; }
+.live-points button { min-height:38px; padding:0 18px; border-radius:999px; color:var(--muted); font-size:14px; font-weight:650; }
+.live-points button[aria-pressed="true"] { background:var(--surface); color:var(--gold); box-shadow:0 1px 3px rgb(0 0 0 / .15); }
+.live-points:not([hidden]) + .live-jump { min-height:44px; }
+.point { margin-bottom:1em; }
+.point summary { list-style:none; cursor:pointer; }
+.point summary::-webkit-details-marker { display:none; }
+.point summary strong { font-weight:800; }
+.point > p { margin-top:.5em; padding:.6em .7em; border-radius:12px; background:var(--gold-soft); font-size:.72em; line-height:1.5; }

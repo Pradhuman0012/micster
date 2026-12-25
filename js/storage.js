@@ -68,6 +68,14 @@ const Store = (() => {
     list.splice(list.indexOf('s23') + 1, 0, 'sp06');
     return { ...e, items: list, assign: { ...e.assign, sp06: 'Both' } };
   });
+  // Performances added to a shipped event later go to the end of its run order (once)
+  EVENT_DATA.forEach(b => {
+    const late = b.items.filter(id => id !== 'sp06' && fresh.some(s => s.id === id));
+    events = events.map(e => {
+      const add = e.id === b.id ? late.filter(id => !e.items.includes(id)) : [];
+      return add.length ? { ...e, items: [...e.items, ...add], assign: { ...e.assign, ...Object.fromEntries(add.map(id => [id, b.assign[id]])) } } : e;
+    });
+  });
   write(K.events, events);
   let prefs = { fontSize: 30, ...read(K.prefs, {}) };
 
