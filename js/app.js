@@ -63,6 +63,34 @@
     });
     return blocks.filter(b => b.head || b.text.trim()).map(b => b.head ? b : { ...b, text: b.text.trim() });
   }
+  // Exit part: what the anchor says once the performers finish. It lives in the script text under "# Exit".
+  const CALL_UPS = ['Performance Introduction', 'Couple Introduction', 'Family Introduction', 'Call on Stage'];
+  const EXIT_HEAD = /^[ \t]*#+[ \t]*[^\n]*(?:exit|after|ke baad|के बाद)[^\n]*$/im;
+  const EXIT_PLACEHOLDER = 'Exit script, exit shayari, or a question to ask them before they leave the stage…';
+  const EXIT_QUESTIONS = [
+    'Dance की तैयारी कितने दिन चली?',
+    'सबसे ज़्यादा steps कौन भूला?',
+    'ये गाना किसने चुना?',
+    'Couple के लिए एक लाइन में क्या कहना चाहेंगे?',
+    'एक step दोबारा करके दिखाएँगे?'
+  ];
+  function splitExit(text) {
+    const m = text.match(EXIT_HEAD);
+    if (!m) return { entry: text, exit: null };
+    const exit = text.slice(m.index + m[0].length).trim();
+    // Only headings and bare "Name:" lines means nothing has been written yet
+    const written = exit.split('\n').some(l => l.trim() && !/^\s*#/.test(l) && !/^[^:：]{1,20}[:：]\s*$/.test(l));
+    return { entry: text.slice(0, m.index).trimEnd(), exit: written ? exit : '' };
+  }
+  const exitState = (it) => {
+    if (it.type !== 'script') return null;
+    const { exit } = splitExit(it.content);
+    return exit ? 'ready' : exit === '' || CALL_UPS.includes(it.category) ? 'empty' : null;
+  };
+  const exitNote = (it) => ({
+    ready: ' · <span class="exit-note">Exit ✓</span>',
+    empty: ' · <span class="exit-note unwritten">Exit not written</span>'
+  })[exitState(it)] || '';
   const whoBadge = (ev, id) => {
     const w = whoOf(ev, id);
     return w ? `<span class="who-dot" style="--c:${colorOf(ev, w)}">${esc(w)}</span>` : '';
@@ -470,7 +498,7 @@
             <button class="check${d ? ' on' : ''}" data-action="toggle-done" data-id="${ev.id}" data-value="${it.id}" aria-pressed="${d}" aria-label="Mark done">${icon('check')}</button>
             <button class="run-main" data-action="host-event" data-id="${ev.id}" data-index="${i}">
               <strong>${i + 1}. ${esc(it.title)}</strong>
-              <small>${kindOf(it)}</small>
+              <small>${kindOf(it)}${exitNote(it)}</small>
             </button>
             ${anchorsOf(ev).length > 1 ? (() => { const w = whoOf(ev, it.id); return `<button class="who${w ? '' : ' unset'}" style="--c:${colorOf(ev, w)}" data-action="cycle-who" data-id="${ev.id}" data-value="${it.id}" aria-label="Who reads this">${w ? esc(w) : 'Who?'}</button>`; })() : ''}
             ${i === next && !d ? '<span class="now-tag">Now</span>' : ''}
@@ -554,6 +582,7 @@
         ${opt('move-to', 'down', 'Move down', index + 1, index === last)}
         ${opt('move-to', 'down', 'Move to end', last, index === last)}
         <button class="option" data-action="edit" data-id="${it.id}"><span class="option-icon">${icon('edit')}</span><span><strong>Edit text</strong></span></button>
+        ${exitState(it) ? `<button class="option" data-action="edit-exit" data-id="${it.id}"><span class="option-icon">${icon('mic')}</span><span><strong>${exitState(it) === 'ready' ? 'Edit exit' : 'Write exit'}</strong><small>Lines, shayari or questions after the performance</small></span></button>` : ''}
         ${opt('remove-from-event', 'x', 'Remove from event')}
       </div>`);
   }
@@ -644,6 +673,37 @@
           <button type="submit" class="btn btn-primary grow">Save</button>
         </div>
       </form>`);
+  }
+
+  function openExitEditor(id) {
+    const it = Store.get(id);
+    if (!it) return;
+    const evHash = (location.hash.match(/^#event\/(.+)/) || [])[1];
+    const names = anchorsOf(Store.getEvent(live.open ? live.evId : decodeURIComponent(evHash || '')));
+    const shayari = Store.items('shayari');
+    const cats = [...new Set(shayari.map(s => s.category))];
+    openSheet('After the performance', `
+      <form id="exitForm" class="form" data-id="${it.id}" novalidate>
+        <p class="muted sheet-lead">${esc(it.title)}</p>
+        <label class="field"><span>Exit script</span>
+          <textarea name="exit" rows="8" placeholder="${EXIT_PLACEHOLDER}">${esc(splitExit(it.content).exit || '')}</textarea></label>
+        ${names.length > 1 ? `<div class="btn-row">${[...names, 'Both'].map(n => `<button type="button" class="btn btn-ghost btn-sm" data-action="exit-insert" data-value="${esc(n)}: ">${esc(n)}:</button>`).join('')}</div>` : ''}
+        <div class="field-grid">
+          <label class="field"><span>Add a shayari</span><select class="select" data-exit-add><option value="">Choose…</option>${cats.map(c => `<optgroup label="${esc(c)}">${shayari.filter(s => s.category === c).map(s => `<option value="${esc(s.content)}">${esc(s.title)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+          <label class="field"><span>Add a question</span><select class="select" data-exit-add><option value="">Choose…</option>${EXIT_QUESTIONS.map(q => `<option value="सवाल: ${esc(q)}">${esc(q)}</option>`).join('')}</select></label>
+        </div>
+        <div class="sheet-foot"><button type="submit" class="btn btn-primary grow">Save exit</button></div>
+      </form>`);
+    $$('[data-exit-add]', sheet).forEach(sel => sel.addEventListener('change', () => { if (sel.value) insertExit(sel.value); sel.value = ''; }));
+  }
+  // Adds on a new line, unless the last line is a bare "Name: " waiting for its words
+  function insertExit(text) {
+    const ta = $('#exitForm textarea');
+    const v = ta.value;
+    const isName = /: $/.test(text);
+    ta.value = !v.trim() ? text : /[:：] *$/.test(v) && !isName ? v.trimEnd() + ' ' + text : `${v.trimEnd()}\n\n${text}`;
+    ta.scrollTop = ta.scrollHeight;
+    if (isName) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
   }
 
   function openSegmentForm(evId, at) {
@@ -866,6 +926,14 @@
       if (live.open) renderLive();
     }
 
+    if (form.id === 'exitForm') {
+      const it = Store.get(form.dataset.id);
+      const { entry } = splitExit(it.content);
+      Store.saveItem({ ...it, content: [entry, data.exit && `# Exit\n${data.exit}`].filter(Boolean).join('\n\n') });
+      toast('Exit saved');
+      if (live.open) { const y = $('#liveStage').scrollTop; renderLive(); $('#liveStage').scrollTop = y; }
+    }
+
     if (form.id === 'pasteForm') {
       const m = data.link.match(/#import\/([\w-]+)/);
       if (!m) { $('.form-error', form).hidden = false; return; }
@@ -975,14 +1043,22 @@
     $('#liveSolo').hidden = !duo;
     $('#liveSolo').textContent = solo ? `Only ${me}` : 'All anchors';
     $('#liveSolo').classList.toggle('on', !!solo);
-    $('#liveText').innerHTML = duo || /^\s*#/m.test(it.content)
-      ? speakerBlocks(ev, it.content, who).map(b => {
+    const hasExit = !!exitState(it);
+    const parts = hasExit ? splitExit(it.content) : { entry: it.content };
+    const say = (text) => duo || /^\s*#/m.test(text)
+      ? speakerBlocks(ev, text, who).map(b => {
           if (b.head) return `<h3 class="say-head">${esc(b.head)}</h3>`;
           if (!duo) return `<p class="say plain">${esc(b.text)}</p>`;
           const mine = !b.who || b.who === 'Both' || b.who === me;
           return `<p class="say${solo && !mine ? ' other' : ''}" style="--c:${colorOf(ev, b.who)}">${b.who ? `<span class="say-who">${esc(b.who)}</span>` : ''}${esc(b.text)}</p>`;
         }).join('')
-      : esc(it.content);
+      : `<p class="say plain">${esc(text)}</p>`;
+    $('#liveExitJump').hidden = !hasExit;
+    $('#liveText').innerHTML = say(parts.entry) + (hasExit ? `
+      <section class="exit-block" id="liveExit">
+        <header><h3>${icon('mic')} After the performance</h3>${parts.exit ? `<button data-action="edit-exit" data-id="${it.id}">${icon('edit')} Edit</button>` : ''}</header>
+        ${parts.exit ? say(parts.exit) : `<button class="exit-empty" data-action="edit-exit" data-id="${it.id}"><strong>${icon('plus')} Exit script / Exit shayari</strong><small>${EXIT_PLACEHOLDER}</small></button>`}
+      </section>` : '');
     const next = Store.get(live.queue[live.index + 1]);
     $('#liveNext').textContent = inter ? `Back to — ${main.title}` : next ? `Up next — ${next.title}` : 'End of list';
     $('[data-action="live-prev"]', liveEl).disabled = !inter && live.index === 0;
@@ -1260,6 +1336,9 @@
     'live-prev': () => step(-1),
     'live-next': () => step(1),
     'live-copy': () => copyItem(shownId()),
+    'edit-exit': (el, id) => openExitEditor(id),
+    'exit-insert': (el, id, value) => insertExit(value),
+    'exit-jump': () => $('#liveExit').scrollIntoView({ behavior: 'smooth', block: 'start' }),
     'live-edit': () => openItemEditor(shownId(), null, true),
     'insert-sections'(el) {
       const ta = $('textarea', el.closest('form'));
