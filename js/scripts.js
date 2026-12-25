@@ -665,6 +665,62 @@ Pradhuman: "तो सज़ा ये है कि अब आप एक step �
 (step देखो)
 
 Both: "One more time, make some noise for the cousins!"`
+  },
+  {
+    id: 'sg01', category: 'Game', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
+    title: 'सवाल का जवाब सवाल',
+    points: `**अब एक game!**
+
+4-5 लड़के वाले
+4-5 लड़की वाले
+**Stage पर बुलाओ**
+
+सिर्फ सवाल पूछना है
+**जवाब नहीं देना!**
+
+Demo:
+**तुम्हारा नाम क्या है?**
+
+**तुम कहाँ रहते हो?**
+
+**जवाब दिया = बाहर!**
+
+दोनों teams ready?
+**Game शुरू!**`,
+    content: `Pradhuman: "Dance तो चलता रहेगा, लेकिन अब बारी है एक game की!"
+
+Shruti: "इसके लिए हमें चाहिए 4-5 लड़के वाले और 4-5 लड़की वाले। जल्दी से stage पर आ जाइए!"
+
+Pradhuman: "Rule बहुत simple है। दोनों teams को एक-दूसरे से सिर्फ सवाल पूछना है, जवाब नहीं देना है!"
+
+Shruti: "जैसे मैं पूछूँ, तुम्हारा नाम क्या है?"
+
+Pradhuman: "तो मैं अपना नाम नहीं बताऊँगा, मैं भी सवाल पूछूँगा, तुम कहाँ रहते हो?"
+
+Shruti: "और जिसने जवाब दे दिया, वो game से बाहर!"
+
+Both: "लड़के वाले ready? लड़की वाले ready? तो game शुरू!"`
+  },
+  {
+    id: 'sq01', category: 'Audience Question', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
+    title: '20 गंजे आदमी',
+    points: `Audience से एक इंसान
+**जो खुद को smart समझे!**
+
+Stage पर बुलाओ
+**नाम पूछो**
+
+FULL
+
+FULL`,
+    content: `Shruti: "अब हमें audience में से चाहिए एक ऐसा इंसान, जो खुद को बहुत smart समझता है!"
+
+Pradhuman: "आइए, stage पर आइए! सबसे पहले अपना नाम बताइए!"
+
+Shruti: "सवाल ध्यान से सुनिए। एक आदमी को गंजा होने में 20 रुपये लगते हैं, तो 20 गंजे आदमियों को गंजा होने में कितने रुपये लगेंगे?"
+(जवाब सुनो)
+
+Pradhuman: "ज़ीरो! वो तो पहले से ही गंजे हैं!"`
   }
 ].map(s => ({ ...s, type: 'script' }));
 

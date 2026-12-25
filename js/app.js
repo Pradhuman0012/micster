@@ -1062,7 +1062,7 @@
     const main = Store.get(live.queue[live.index]);
     const n = live.queue.length;
     const inter = !!live.interlude;
-    $('#liveCounter').innerHTML = `${inter ? 'Shayari' : `${live.index + 1} / ${n}`} ${icon('down')}`;
+    $('#liveCounter').innerHTML = `${inter ? (it.type === 'script' ? esc(it.category) : 'Shayari') : `${live.index + 1} / ${n}`} ${icon('down')}`;
     $('#liveResume').hidden = !inter;
     const ev = live.evId && Store.getEvent(live.evId);
     const duo = anchorsOf(ev).length > 1;
@@ -1169,16 +1169,17 @@
   // Quick shayari: pick by category, read it on stage, then go back to the script
   const quick = { cat: 'All' };
   function openQuickShayari() {
-    openSheet('Quick shayari', `<div class="chips" id="qsTabs"></div><div id="qsList" class="qs-list"></div>`);
+    openSheet('Shayari & questions', `<div class="chips" id="qsTabs"></div><div id="qsList" class="qs-list"></div>`);
     sheetState.refresh = () => {
-      const all = Store.items('shayari');
-      const cats = ['All', ...SHAYARI_CATEGORIES.filter(c => all.some(i => i.category === c))];
+      const extra = ['Game', 'Audience Question'];
+      const all = [...Store.items('script').filter(i => extra.includes(i.category)), ...Store.items('shayari')];
+      const cats = ['All', ...[...extra, ...SHAYARI_CATEGORIES].filter(c => all.some(i => i.category === c))];
       $('#qsTabs').innerHTML = cats.map(c => `<button class="chip${c === quick.cat ? ' active' : ''}" data-action="qs-tab" data-value="${esc(c)}">${esc(c.replace(/ Shayari$/, ''))}</button>`).join('');
       const list = all.filter(i => quick.cat === 'All' || i.category === quick.cat);
       $('#qsList').innerHTML = list.map(i => `
         <div class="qs">
           <p class="card-tag">${esc(i.category)}</p>
-          <p class="qs-text">${esc(i.content)}</p>
+          <p class="qs-text">${i.type === 'script' ? `<strong>${esc(i.title)}</strong>` : esc(i.content)}</p>
           <div class="qs-actions">
             <button class="btn btn-primary btn-sm" data-action="qs-read" data-id="${i.id}">${icon('play')}<span>Read</span></button>
             <button class="icon-btn" data-action="copy" data-id="${i.id}" aria-label="Copy">${icon('copy')}</button>
