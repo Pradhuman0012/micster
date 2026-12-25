@@ -790,6 +790,28 @@ Shruti: "Are you sure?"
 (रुको)
 
 Pradhuman: "12! क्योंकि 28 days तो हर महीने में होते हैं!"`
+  },
+  {
+    id: 'sq06', category: 'Audience Question', event: 'Sangeet', language: 'Hindi', tone: 'Funny',
+    title: 'कभी ना थकने वाला मसाला',
+    points: `किसी को stage पर बुलाओ
+**नाम पूछो**
+
+FULL
+
+गलत जवाब?
+**और किसी को पता है?**
+
+FULL`,
+    content: `Pradhuman: "अब एक सवाल रसोई से! आप stage पर आइए और अपना नाम बताइए!"
+
+Shruti: "हमारी रसोई में use होने वाला ऐसा कौन सा मसाला है, जो कभी थकता नहीं है?"
+(जवाब सुनो, जैसे Kitchen King)
+
+Pradhuman: "Kitchen King? क्यों, ऐसा क्यों? नहीं, wrong answer! और किसी को इसका जवाब पता है?"
+(जवाब सुनो)
+
+Shruti: "खड़ा मसाला!"`
   }
 ].map(s => ({ ...s, type: 'script' }));
 
