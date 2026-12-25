@@ -856,8 +856,8 @@ Pradhuman: "सुंदर, सुशील, संस्कारी, सह�
 const EVENT_DATA = [
   {
     id: 'e-somesh-pooja', name: 'Somesh & Pooja — Sangeet', type: 'Sangeet', date: '', venue: '', notes: '',
-    anchors: 'Pradhuman, Shruti', items: ['s23', 'sp06', 'sp02', 'sp03', 'sp04', 'sp05', 'sp07', 'sp08', 'sp09', 'sp10', 'sp11', 'sp12'],
-    assign: { s23: 'Both', sp06: 'Both', sp02: 'Pradhuman', sp03: 'Both', sp04: 'Both', sp05: 'Both', sp07: 'Both', sp08: 'Both', sp09: 'Both', sp10: 'Both', sp11: 'Both', sp12: 'Both' }, done: []
+    anchors: 'Pradhuman, Shruti', items: ['s23', 'sp06', 'sp02', 'sp03', 'sp04', 'sp05', 'sp07', 'sp08', 'sp09', 'sp10', 'sp11', 'sp12', 'sg01'],
+    assign: { s23: 'Both', sp06: 'Both', sp02: 'Pradhuman', sp03: 'Both', sp04: 'Both', sp05: 'Both', sp07: 'Both', sp08: 'Both', sp09: 'Both', sp10: 'Both', sp11: 'Both', sp12: 'Both', sg01: 'Both' }, done: []
   }
 ];
 

@@ -50,7 +50,7 @@ const Store = (() => {
   write(K.items, items);
   const storedEvents = read(K.events, []);
   const freshEvents = EVENT_DATA.filter(e => !seeded.includes(e.id) && !storedEvents.some(x => x && x.id === e.id));
-  write(K.seeded, [...[...SEEDS, ...EVENT_DATA].map(s => s.id), ...lateExits.map(s => `exit-${s.id}`)]);
+  write(K.seeded, [...[...SEEDS, ...EVENT_DATA].map(s => s.id), ...lateExits.map(s => `exit-${s.id}`), 'run-sg01']);
   let favs = read(K.favs, []).filter(id => items.some(item => item.id === id));
   let recent = read(K.recent, []).filter(id => items.some(item => item.id === id));
   // Events saved by older versions: anchors were a list, and the opening sat outside the run order
@@ -76,7 +76,9 @@ const Store = (() => {
   });
   // Performances added to a shipped event later go to the end of its run order (once)
   EVENT_DATA.forEach(b => {
-    const late = b.items.filter(id => id !== 'sp06' && fresh.some(s => s.id === id));
+    // The game shipped as a script before it joined the run order, so it has its own marker
+    const late = b.items.filter(id => id !== 'sp06' && (fresh.some(s => s.id === id) ||
+      (id === 'sg01' && !seeded.includes('run-sg01') && items.some(i => i.id === id))));
     events = events.map(e => {
       const add = e.id === b.id ? late.filter(id => !e.items.includes(id)) : [];
       return add.length ? { ...e, items: [...e.items, ...add], assign: { ...e.assign, ...Object.fromEntries(add.map(id => [id, b.assign[id]])) } } : e;
