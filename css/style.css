@@ -966,3 +966,13 @@ body:not(.on-home) .page-head, body:not(.on-home) .library-head { padding-right:
 .exit-note.unwritten { color:var(--muted); font-weight:500; }
 .run-main small { white-space:normal; }
 .live-text { white-space:normal; }
+
+/* Exit on library cards and in the editor */
+.card-exit { display:flex; align-items:center; gap:8px; width:100%; min-height:44px; margin:12px 0; padding:8px 12px; text-align:left; border:1.5px dashed var(--line-strong); border-radius:12px; color:var(--gold); font-size:14px; }
+.card-exit.ready { border:1.5px solid var(--gold-line); background:var(--gold-soft); }
+.card-exit .icon { flex:none; width:17px; height:17px; }
+.card-exit span { min-width:0; }
+.card-exit strong { font-weight:650; }
+.card-exit small { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1; overflow:hidden; overflow-wrap:anywhere; font-size:13px; color:var(--muted); }
+.exit-field { padding:14px; border:1.5px solid var(--gold-line); border-radius:14px; background:var(--gold-soft); }
+.exit-field > span { color:var(--gold); }

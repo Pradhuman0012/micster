@@ -68,4 +68,4 @@ The service worker is network-first: online you always get the latest deploy, of
 My Events → **Match the latest app version** replaces this phone's events, scripts and shayari with what ships in the app. The old data is kept on the phone and *Undo* brings it back.
 
 ## Exit after a performance
-Every performer, family, couple and call-on-stage script has an **After the performance** block below it in Live Mode. Tap it to write exit lines, or add a shayari or a question. It is saved in the same script under a `# Exit` heading, so it is shared along with the event. Scripts of other kinds get the block when they contain a `# Exit` heading.
+Every performer, family, couple and call-on-stage script, and every script you write yourself, has an **After the performance** block: below the script in Live Mode, on its card in Scripts, and as its own box in the editor. Tap it to write exit lines, or add a shayari or a question. It is saved in the same script under a `# Exit` heading, so it is shared along with the event. Scripts of other kinds get the block when they contain a `# Exit` heading.

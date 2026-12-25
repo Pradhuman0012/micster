@@ -85,8 +85,9 @@
   const exitState = (it) => {
     if (it.type !== 'script') return null;
     const { exit } = splitExit(it.content);
-    return exit ? 'ready' : exit === '' || CALL_UPS.includes(it.category) ? 'empty' : null;
+    return exit ? 'ready' : exit === '' || CALL_UPS.includes(it.category) || (it.custom && !SEGMENTS[it.category]) ? 'empty' : null;
   };
+  const withExit = (entry, exit) => !exit ? entry : EXIT_HEAD.test(entry) ? `${entry}\n\n${exit}` : `${entry}\n\n# Exit\n${exit}`;
   const exitNote = (it) => ({
     ready: ' · <span class="exit-note">Exit ✓</span>',
     empty: ' · <span class="exit-note unwritten">Exit not written</span>'
@@ -206,7 +207,8 @@
       <article class="card script-card" data-id="${it.id}">
         <div class="card-top"><span class="card-tag">${esc(it.category)}</span>${it.custom ? '<span class="mine">Mine</span>' : ''}${favBtn}</div>
         <h3 class="card-title"><button class="card-link" data-action="present" data-id="${it.id}">${esc(it.title)}</button></h3>
-        <p class="card-text">${esc(it.content.replace(/\s*\n\s*/g, ' '))}</p>
+        <p class="card-text">${esc((exitState(it) ? splitExit(it.content).entry : it.content).replace(/\s*\n\s*/g, ' '))}</p>
+        ${exitState(it) ? `<button class="card-exit${exitState(it) === 'ready' ? ' ready' : ''}" data-action="edit-exit" data-id="${it.id}">${icon(exitState(it) === 'ready' ? 'mic' : 'plus')}<span><strong>${exitState(it) === 'ready' ? 'Exit' : 'Exit script / Exit shayari'}</strong>${exitState(it) === 'ready' ? `<small>${esc(splitExit(it.content).exit.replace(/\s*\n\s*/g, ' '))}</small>` : ''}</span></button>` : ''}
         <div class="pills">${pillsHtml}</div>
         ${foot}
       </article>`;
@@ -638,12 +640,14 @@
 
   const sectionsBtn = `<button type="button" class="link" data-action="insert-sections">${icon('plus')} Intro / Entry / Exit</button>`;
   // Template for calling someone up: who they are, how they come on, what to say after
-  function sectionsTemplate() {
+  function currentAnchors() {
     const evHash = (location.hash.match(/^#event\/(.+)/) || [])[1];
-    const ev = (live.open && live.evId && Store.getEvent(live.evId)) || (evHash && Store.getEvent(decodeURIComponent(evHash)))
-      || Store.events().find(e => anchorsOf(e).length > 1);
-    const [a = 'Anchor 1', b = a] = anchorsOf(ev);
-    return `# Intro\n${a}: \n\n# Entry\n${b}: \n\n# Exit\n${a}: `;
+    return anchorsOf((live.open && live.evId && Store.getEvent(live.evId)) || (evHash && Store.getEvent(decodeURIComponent(evHash)))
+      || Store.events().find(e => anchorsOf(e).length > 1));
+  }
+  function sectionsTemplate(exitToo) {
+    const [a = 'Anchor 1', b = a] = currentAnchors();
+    return `# Intro\n${a}: \n\n# Entry\n${b}: ${exitToo ? `\n\n# Exit\n${a}: ` : ''}`;
   }
 
   function openItemEditor(id, type, fromLive = false) {
@@ -653,14 +657,18 @@
     };
     if (!it) return;
     const T = TYPE[it.type];
+    const exitBox = it.type === 'script';
+    const parts = exitBox ? splitExit(it.content) : { entry: it.content };
     openSheet(`${id ? 'Edit' : 'New'} ${T.label.toLowerCase()}`, `
       <form id="itemForm" class="form" data-id="${id || ''}" data-type="${it.type}" novalidate>
         <label class="field"><span>Title</span>
           <input name="title" required maxlength="120" value="${esc(it.title)}" placeholder="e.g. Grand couple entry"></label>
         <label class="field"><span>${T.label}</span>
-          <textarea name="content" required rows="9" placeholder="Write it exactly as you will say it…">${esc(it.content)}</textarea>
+          <textarea name="content" required rows="9" placeholder="Write it exactly as you will say it…">${esc(parts.entry)}</textarea>
           <small class="field-hint">Two anchors? Start a line with the name — <b>Shruti:</b> … or <b>Both:</b> … Each anchor's lines get their own colour on stage. A line like <b># Entry</b> becomes a section heading.</small></label>
-        ${sectionsBtn}
+        ${exitBox ? sectionsBtn.replace(' / Exit', '') : sectionsBtn}
+        ${exitBox ? `<label class="field exit-field"><span>After the performance · Exit</span>
+          <textarea name="exit" rows="5" placeholder="${EXIT_PLACEHOLDER}">${esc(parts.exit || '')}</textarea></label>` : ''}
         <div class="field-grid">
           <label class="field"><span>Category</span><select name="category" class="select">${options(T.cats, it.category)}</select></label>
           <label class="field"><span>Event</span><select name="event" class="select">${options(['All Events', ...EVENT_TYPES], it.event)}</select></label>
@@ -678,8 +686,7 @@
   function openExitEditor(id) {
     const it = Store.get(id);
     if (!it) return;
-    const evHash = (location.hash.match(/^#event\/(.+)/) || [])[1];
-    const names = anchorsOf(Store.getEvent(live.open ? live.evId : decodeURIComponent(evHash || '')));
+    const names = currentAnchors();
     const shayari = Store.items('shayari');
     const cats = [...new Set(shayari.map(s => s.category))];
     openSheet('After the performance', `
@@ -921,7 +928,8 @@
 
     if (form.id === 'itemForm') {
       if (!data.title || !data.content) { $('.form-error', form).hidden = false; return; }
-      Store.saveItem({ ...data, id: form.dataset.id || undefined, type: form.dataset.type });
+      const { exit, ...fields } = data;
+      Store.saveItem({ ...fields, content: withExit(data.content, exit), id: form.dataset.id || undefined, type: form.dataset.type });
       toast(form.dataset.id ? 'Changes saved' : 'Added to your library');
       if (live.open) renderLive();
     }
@@ -929,7 +937,7 @@
     if (form.id === 'exitForm') {
       const it = Store.get(form.dataset.id);
       const { entry } = splitExit(it.content);
-      Store.saveItem({ ...it, content: [entry, data.exit && `# Exit\n${data.exit}`].filter(Boolean).join('\n\n') });
+      Store.saveItem({ ...it, content: withExit(entry, data.exit).trim() });
       toast('Exit saved');
       if (live.open) { const y = $('#liveStage').scrollTop; renderLive(); $('#liveStage').scrollTop = y; }
     }
@@ -1342,7 +1350,8 @@
     'live-edit': () => openItemEditor(shownId(), null, true),
     'insert-sections'(el) {
       const ta = $('textarea', el.closest('form'));
-      ta.value = ta.value.trim() ? `${ta.value.trimEnd()}\n\n${sectionsTemplate()}` : sectionsTemplate();
+      const t = sectionsTemplate(!$('[name="exit"]', el.form || el.closest('form')));
+      ta.value = ta.value.trim() ? `${ta.value.trimEnd()}\n\n${t}` : t;
       ta.focus();
     },
     'live-fav'() {
@@ -1384,6 +1393,15 @@
   // ---------- Boot ----------
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    let stale = false;
+    const hadVersion = !!navigator.serviceWorker.controller;
+    const refreshIfIdle = () => { if (stale && !live.open && !sheet.open) location.reload(); };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { stale = hadVersion; refreshIfIdle(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      refreshIfIdle();
+      navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+    });
   }
   window.addEventListener('hashchange', () => route());
   route();

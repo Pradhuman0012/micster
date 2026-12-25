@@ -1,12 +1,51 @@
 /* MICSTER — built-in shayari library (seed data) */
 
 const SHAYARI_CATEGORIES = [
-  'Taali Shayari', 'Funny Shayari', 'Romantic Shayari', 'Wedding Shayari',
+  'Entry Shayari', 'DJ Cues', 'Taali Shayari', 'Funny Shayari', 'Romantic Shayari', 'Wedding Shayari',
   'Couple Shayari', 'Family Shayari', 'Emotional Shayari', 'Audience Engagement'
 ];
 
-// Two samples per category — add your own from the app
+// Built-in samples — add your own from the app
 const SHAYARI_DATA = [
+  // Calling the family on stage
+  { id: "e01", category: "Entry Shayari", language: "Hindi", tone: "Funny", title: "मामा–मामी जी",
+    content: `दूध में अगर चाय की पत्ती डालो, तो रंग हो जाता है सांवला…
+(अरे, वाह-वाह तो कीजिए!)
+
+दूध में अगर चाय की पत्ती डालो, तो रंग हो जाता है सांवला,
+और मामी जी को देखके मामा जी का दिल आज भी हो जाता है बावला!` },
+  { id: "e02", category: "Entry Shayari", language: "Hindi", tone: "Funny", title: "पापा जी",
+    content: `हमारे पापा जी रोज़ सुबह नाश्ते में खाते बादाम हैं…
+(अरे, वाह-वाह तो कीजिए!)
+
+हमारे पापा जी रोज़ सुबह नाश्ते में खाते बादाम हैं,
+और आज भी हमारे पापा जी का दिल जोरू का गुलाम है!` },
+  { id: "e03", category: "Entry Shayari", language: "Hindi", tone: "Funny", title: "मम्मी–पापा की जोड़ी",
+    content: `दूल्हे राजा कल चढ़ने वाले हैं घोड़ी…
+
+दूल्हे राजा कल चढ़ने वाले हैं घोड़ी,
+और अभी मंच पर नाचने वाली है मम्मी-पापा की जोड़ी!` },
+  { id: "e04", category: "Entry Shayari", language: "Hindi", tone: "Energetic", title: "चाचा–चाची",
+    content: `जैसे चाय में स्वाद बढ़ा देती है इलायची,
+वैसे ही संगीत की शान बढ़ाएंगे हमारे चाचा और चाची!` },
+  { id: "e05", category: "Entry Shayari", language: "Hindi", tone: "Funny", title: "बुआ जी",
+    content: `खाने में मिठास लाता है मालपुआ,
+वैसे ही हमारे संगीत में जान लाएगी हमारी चकाचक बुआ!` },
+  { id: "e06", category: "Entry Shayari", language: "Hindi", tone: "Funny", title: "मासी जी",
+    content: `चाहे आप घूमो रायपुर या झांसी,
+पर सबसे बेस्ट डांस करने वाली हैं हमारी चहेती मासी!` },
+  { id: "e07", category: "Entry Shayari", language: "Hindi", tone: "Warm", title: "दूल्हे की बहन — गट्टू",
+    content: `दूल्हे राजा, आपकी ज़िंदगी में है एक बहुत ही कीमती गहना,
+वो है आपकी लाडली बहना!
+
+ज़ोरदार तालियों से स्वागत कीजिए हमारी प्यारी गट्टू का!` },
+  { id: "e08", category: "Entry Shayari", language: "Hindi", tone: "Funny", title: "दूल्हे के दोस्त",
+    content: `जिनका काम ही है करना एक-दूसरे को रोस्ट,
+मंच पर धूम मचाने आ रहे हैं दूल्हे के दोस्त!` },
+  // One-liners to start the music
+  { id: "d01", category: "DJ Cues", language: "English", tone: "Energetic", title: "Play Their Track", content: `DJ, play their track!` },
+  { id: "d02", category: "DJ Cues", language: "English", tone: "Energetic", title: "Roll The Track", content: `Roll the track, DJ!` },
+  { id: "d03", category: "DJ Cues", language: "English", tone: "Energetic", title: "Make Some Noise", content: `DJ, make some noise and play their song!` },
   { id: "h01", category: "Taali Shayari", language: "Hinglish", tone: "Energetic", title: "Taaliyon Ka Shor",
     content: `Mehfil saji hai, roshan hai har kona,
 Is pal ko yun hi chupchaap mat khona.
