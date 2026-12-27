@@ -20,6 +20,7 @@
   const fmtDate = (d) => d
     ? new Date(d + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
     : '';
+  const fmtTime = (m) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m % 1440 < 720 ? 'am' : 'pm'}`;
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
   // Quick segments an anchor slots into the run order on the spot
@@ -32,7 +33,7 @@
     'Break / Note': 'Cue for DJ, photographer, food, timing…'
   };
   // Co-anchors: names on the event, who reads each item, and "Name:" lines inside a script
-  const ANCHOR_COLORS = ['#5b8cff', '#ff6fa8', '#2fbf8f', '#f0a33a'];
+  const ANCHOR_COLORS = ['#35a8c4', '#f2689d', '#9a8cf0', '#e8853c'];
   const anchorsOf = (ev) => ev && ev.anchors ? [...new Set(ev.anchors.split(/[,،\/&]+/).map(n => n.trim()).filter(Boolean))].slice(0, 4) : [];
   const meOf = (ev) => { const a = anchorsOf(ev); return ev && a.includes(ev.me) ? ev.me : a[0]; };
   const whoOf = (ev, id) => { const w = ev && ev.assign && ev.assign[id]; return w === 'Both' || anchorsOf(ev).includes(w) ? w : null; };
@@ -99,14 +100,14 @@
   };
   const withExit = (entry, exit) => !exit ? entry : EXIT_HEAD.test(entry) ? `${entry}\n\n${exit}` : `${entry}\n\n# Exit\n${exit}`;
   const exitNote = (it) => ({
-    ready: ' · <span class="exit-note">Exit ✓</span>',
-    empty: ' · <span class="exit-note unwritten">Exit not written</span>'
+    ready: ' <span class="exit-note">Exit ✓</span>',
+    empty: ' <span class="exit-note unwritten">Exit not written</span>'
   })[exitState(it)] || '';
   const whoBadge = (ev, id) => {
     const w = whoOf(ev, id);
     return w ? `<span class="who-dot" style="--c:${colorOf(ev, w)}">${esc(w)}</span>` : '';
   };
-  const kindOf = (it) => SEGMENTS[it.category] ? `★ ${esc(it.category)}` : `${TYPE[it.type].label} · ${esc(it.category)}`;
+  const kindOf = (it) => SEGMENTS[it.category] ? `★ ${esc(it.category)}` : esc(it.category);
   const TYPE = {
     script: { label: 'Script', plural: 'Scripts', cats: [...SCRIPT_CATEGORIES, ...Object.keys(SEGMENTS)], icon: 'script' },
     shayari: { label: 'Shayari', plural: 'Shayari', cats: SHAYARI_CATEGORIES, icon: 'quote' }
@@ -164,7 +165,7 @@
       themeButton.title = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
     }
     const meta = $('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#11151c' : '#f5f7fb';
+    if (meta) meta.content = theme === 'dark' ? '#0c1812' : '#eef2ea';
   }
   applyTheme(Store.pref('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   themeButton?.addEventListener('click', () => {
@@ -275,7 +276,7 @@
         <a class="hero-link" href="#event/${ev.id}">
           <span class="tag">${esc(ev.type)}</span>
           <h2>${esc(ev.name)}</h2>
-          <p>${[fmtDate(ev.date), ev.venue, anchorsOf(ev).join(' & ')].filter(Boolean).map(esc).join(' · ')}</p>
+          <p>${[fmtDate(ev.date), ev.venue, anchorsOf(ev).join(' & ')].filter(Boolean).map(esc).join(', ')}</p>
           ${progressBar(ev)}
           <p class="hero-next"><span>${done} of ${ev.items.length} done</span>${done < ev.items.length && it ? `<strong>Up now: ${esc(it.title)}</strong>` : ''}</p>
         </a>
@@ -295,8 +296,8 @@
     view.innerHTML = `
       <header class="home-head">
         <div class="brand"><span class="brand-mark">${icon('mic')}</span><span class="brand-name">MICSTER</span></div>
-        <p class="eyebrow">${greet}, host</p>
-        <h1 class="display">Your Stage.<br>Your Words.<br><em>Your Moment.</em></h1>
+        <p class="greet">${greet}, host</p>
+        <h1 class="display">Your Stage. Your Words.<br>Your Moment.</h1>
       </header>
 
       ${searchBox('homeSearch', 'Search scripts, shayari, events…', homeQuery)}
@@ -305,7 +306,7 @@
       <div id="homeBody">
         ${up ? heroEvent(up) : `<button class="btn btn-primary btn-lg btn-block" data-action="start-hosting">${icon('mic')}<span>Start Hosting</span></button>`}
 
-        <section class="section">
+        <section class="section quick-section">
           <div class="quick-grid">
             <a class="quick" href="#scripts">${icon('script')}<strong>Scripts</strong><span>${scripts.length} ready</span></a>
             <a class="quick" href="#shayari">${icon('quote')}<strong>Shayari</strong><span>${Store.items('shayari').length} ready</span></a>
@@ -369,11 +370,10 @@
     const f = libState[type];
     view.innerHTML = `
       <header class="page-head library-head">
-        <div><p class="eyebrow">YOUR LIBRARY</p><h1>${T.plural}</h1><p class="library-subtitle">${type === 'script' ? 'Find the right words for every moment on stage.' : 'Your saved lines, ready when the moment needs them.'}</p></div>
-        <button class="btn btn-primary library-add" data-action="new-item" data-type="${type}">${icon('plus')}<span>Add ${T.label}</span></button>
+        <h1>${T.plural}</h1>
+        <button class="btn btn-primary library-add" data-action="new-item" data-type="${type}">${icon('plus')}<span>Add ${T.label.toLowerCase()}</span></button>
       </header>
       <div class="library-search">${searchBox('libSearch', `Search ${T.plural.toLowerCase()}…`, f.q)}</div>
-      <div class="library-filter-label">CHOOSE A CATEGORY</div>
       <div class="cat-grid" role="group" aria-label="Category">
         ${['All', ...T.cats].map(c => {
           const n = c === 'All' ? Store.items(type).length : Store.items(type).filter(i => i.category === c).length;
@@ -383,8 +383,8 @@
         }).join('')}
       </div>
       <div class="filters library-filters">
-        ${type === 'script' ? `<label class="filter-field"><span>EVENT</span><select class="select" data-filter="event" aria-label="Event">${options(['All', ...EVENT_TYPES], f.event).replace('>All<', '>All events<')}</select></label>` : ''}
-        <label class="filter-field"><span>LANGUAGE</span><select class="select" data-filter="lang" aria-label="Language">${options(['All', ...LANGUAGES], f.lang).replace('>All<', '>All languages<')}</select></label>
+        ${type === 'script' ? `<label class="filter-field"><span>Event</span><select class="select" data-filter="event" aria-label="Event">${options(['All', ...EVENT_TYPES], f.event).replace('>All<', '>All events<')}</select></label>` : ''}
+        <label class="filter-field"><span>Language</span><select class="select" data-filter="lang" aria-label="Language">${options(['All', ...LANGUAGES], f.lang).replace('>All<', '>All languages<')}</select></label>
       </div>
       <div id="libList"></div>`;
 
@@ -412,7 +412,7 @@
     const items = favTab === 'all' ? all : all.filter(i => i.type === favTab);
     view.innerHTML = `
       <header class="page-head">
-        <div><p class="eyebrow">Collection</p><h1>Favourites</h1></div>
+        <h1>Favourites</h1>
         ${items.length ? `<button class="btn btn-ghost" data-action="host-list" data-value="favs">${icon('play')}<span>Read all</span></button>` : ''}
       </header>
       <div class="chips">
@@ -428,24 +428,26 @@
     const events = Store.events();
     view.innerHTML = `
       <header class="page-head">
-        <div><p class="eyebrow">Planner</p><h1>My Events</h1></div>
-        <button class="btn btn-primary" data-action="new-event">${icon('plus')}<span>New</span></button>
+        <h1>My Events</h1>
+        <button class="btn btn-primary" data-action="new-event">${icon('plus')}<span>New event</span></button>
       </header>
-      <button class="link" data-action="paste-event">${icon('listplus')} Add an event from a shared link</button>
-      <button class="link" data-action="reset-data">${icon('check')} Match the latest app version</button>
-      ${Store.hasBackup() ? `<button class="link" data-action="undo-reset">${icon('left')} Undo: bring my old data back</button>` : ''}
       ${events.length ? `<div class="event-list">${events.map(e => `
         <article class="event-card">
           <a class="event-link" href="#event/${e.id}">
             <span class="tag">${esc(e.type)}</span>
             <h3>${esc(e.name)}</h3>
-            <p>${[fmtDate(e.date), e.venue, plural(e.items.length, 'item'), anchorsOf(e).join(' & ')].filter(Boolean).map(esc).join(' · ')}</p>
+            <p>${[fmtDate(e.date), e.venue, plural(e.items.length, 'item'), anchorsOf(e).join(' & ')].filter(Boolean).map(esc).join(', ')}</p>
             ${e.items.length ? progressBar(e) : ''}
           </a>
           <button class="btn btn-gold" data-action="host-event" data-id="${e.id}" aria-label="Host ${esc(e.name)}">${icon('play')}<span>Host</span></button>
         </article>`).join('')}</div>`
         : emptyState('calendar', 'No events yet', 'Create an event, add your scripts and shayari in order, and host it from start to finish.',
-            `<button class="btn btn-primary" data-action="new-event">${icon('plus')}<span>Create your first event</span></button>`)}`;
+            `<button class="btn btn-primary" data-action="new-event">${icon('plus')}<span>Create your first event</span></button>`)}
+      <div class="more-links">
+        <button class="link" data-action="paste-event">${icon('listplus')} Add an event from a shared link</button>
+        <button class="link" data-action="reset-data">${icon('check')} Match the latest app version</button>
+        ${Store.hasBackup() ? `<button class="link" data-action="undo-reset">${icon('left')} Undo: bring my old data back</button>` : ''}
+      </div>`;
   }
 
   // Event progress: items ticked off during the show
@@ -461,6 +463,7 @@
     const items = ev.items.map(Store.get).filter(Boolean);
     const done = doneOf(ev);
     const next = firstPending(ev);
+    const times = startTimes(ev);
     const pct = items.length ? Math.round(done.size / items.length * 100) : 0;
     queues['event-' + ev.id] = items.map(i => i.id);
     view.innerHTML = `
@@ -468,7 +471,7 @@
       <header class="event-head">
         <span class="tag">${esc(ev.type)}</span>
         <h1>${esc(ev.name)}</h1>
-        <p class="muted">${[fmtDate(ev.date), ev.venue].filter(Boolean).map(esc).join(' · ') || 'No date set'}</p>
+        <p class="muted">${[fmtDate(ev.date), ev.venue].filter(Boolean).map(esc).join(', ') || 'No date set'}</p>
         ${ev.notes ? `<p class="notes">${esc(ev.notes)}</p>` : ''}
         ${anchorsOf(ev).length > 1 ? `
         <div class="anchors">
@@ -491,17 +494,18 @@
         <button class="btn btn-ghost" data-action="share-event" data-id="${ev.id}" ${items.length ? '' : 'disabled'}>${icon('copy')}<span>Share</span></button>
         <button class="btn btn-ghost danger" data-action="delete-event" data-id="${ev.id}" aria-label="Delete event">${icon('trash')}</button>
       </div>
+      ${items.length ? `<button class="option music-open" data-action="music" data-id="${ev.id}"><span class="option-icon">${icon('listplus')}</span><span><strong>Songs and timing</strong><small>${songCount(ev) ? `${plural(songCount(ev), 'song')} added` : 'Add songs, then send the list to the DJ'}</small></span></button>` : ''}
 
       <section class="section">
         <div class="section-head">
-          <h2 class="section-title">Run order <span class="muted">· ${items.length}</span></h2>
+          <h2 class="section-title">Run order</h2>
           <div class="section-actions">
             <button class="link" data-action="add-segment" data-id="${ev.id}">${icon('plus')} Game / Q / Call</button>
             <button class="link" data-action="open-picker" data-id="${ev.id}">${icon('plus')} Script</button>
           </div>
         </div>
         ${items.length ? `
-        ${items.length > 1 ? '<p class="hint small">Drag ⠿ to reorder · tick ✓ when done · tap a row to host from there</p>' : ''}
+        ${items.length > 1 ? '<p class="hint small">Tap a row to host from there. Drag ⠿ to reorder.</p>' : ''}
         <ol class="run" id="runList">${items.map((it, i) => {
           const d = done.has(it.id);
           return `
@@ -509,8 +513,10 @@
             <span class="drag-handle" aria-hidden="true" title="Drag to reorder">⠿</span>
             <button class="check${d ? ' on' : ''}" data-action="toggle-done" data-id="${ev.id}" data-value="${it.id}" aria-pressed="${d}" aria-label="Mark done">${icon('check')}</button>
             <button class="run-main" data-action="host-event" data-id="${ev.id}" data-index="${i}">
-              <strong>${i + 1}. ${esc(it.title)}</strong>
-              <small>${kindOf(it)}${exitNote(it)}</small>
+              <span class="run-num">${i + 1}</span>
+              <strong>${esc(it.title)}</strong>
+              <small>${times[i] !== undefined ? `<b class="run-time">${fmtTime(times[i])}</b> ` : ''}${kindOf(it)}${exitNote(it)}</small>
+              ${musicOf(ev, it.id).song ? `<small class="run-song">♪ ${esc(musicOf(ev, it.id).song)}</small>` : ''}
             </button>
             ${anchorsOf(ev).length > 1 ? (() => { const w = whoOf(ev, it.id); return `<button class="who${w ? '' : ' unset'}" style="--c:${colorOf(ev, w)}" data-action="cycle-who" data-id="${ev.id}" data-value="${it.id}" aria-label="Who reads this">${w ? esc(w) : 'Who?'}</button>`; })() : ''}
             ${i === next && !d ? '<span class="now-tag">Now</span>' : ''}
@@ -527,6 +533,77 @@
     if (runList) enableDrag(runList, (from, to) => { moveTo(ev.id, from, to); rerender(); });
   }
 
+  // Songs and timing live on the event, by item id: { song, cue, mins }
+  const DJ_CUES = ['After the introduction', 'During the introduction', 'When they are on stage'];
+  const musicOf = (ev, id) => (ev && ev.music && ev.music[id]) || {};
+  const songCount = (ev) => ev.items.filter(id => musicOf(ev, id).song).length;
+  // Expected start of each item, up to the first one whose minutes are not filled in. The last entry is the finish.
+  function startTimes(ev) {
+    const [h, m] = (ev.start || '').split(':').map(Number);
+    if (!ev.start || isNaN(h + m)) return [];
+    const out = [h * 60 + m];
+    for (const id of ev.items) {
+      const mins = Number(musicOf(ev, id).mins);
+      if (!mins) break;
+      out.push(out[out.length - 1] + mins);
+    }
+    return out;
+  }
+  function djText(ev) {
+    const times = startTimes(ev);
+    const head = [`*${ev.name}*`, 'DJ list', [fmtDate(ev.date), ev.venue].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+    const rows = ev.items.map((id, i) => {
+      const { song, cue, mins } = musicOf(ev, id);
+      return [`*${i + 1}. ${Store.get(id).title}*`,
+        [times[i] !== undefined && fmtTime(times[i]), mins && `${mins} min`].filter(Boolean).join(', '),
+        song && `Song: ${song}`, song && cue && `Start: ${cue}`].filter(Boolean).join('\n');
+    });
+    return [head, ...rows].join('\n\n');
+  }
+  // One sheet for every item. Each change is saved as it is typed, so closing the sheet loses nothing.
+  function openMusic(evId) {
+    const ev = Store.getEvent(evId);
+    if (!ev) return;
+    openSheet('Songs and timing', `
+      <form id="musicForm" class="form" novalidate>
+        <label class="field"><span>Show starts at</span><input type="time" name="start" value="${esc(ev.start || '')}"></label>
+        <ol class="music-list">${ev.items.map((id, i) => {
+          const m = musicOf(ev, id);
+          return `
+          <li class="field" data-item="${id}">
+            <strong>${i + 1}. ${esc(Store.get(id).title)}</strong>
+            <input name="song" maxlength="200" value="${esc(m.song || '')}" placeholder="Song name or link" aria-label="Song">
+            <div class="music-row">
+              <select class="select" name="cue" aria-label="When the song starts"><option value="">Song starts…</option>${options(DJ_CUES, m.cue)}</select>
+              <input name="mins" type="number" inputmode="numeric" min="1" max="600" value="${esc(m.mins || '')}" placeholder="Min" aria-label="Minutes, with your introduction">
+            </div>
+          </li>`;
+        }).join('')}</ol>
+        <p class="hint small" id="musicEnd"></p>
+        <div class="sheet-foot">
+          <button type="button" class="btn btn-ghost" data-action="close-sheet">Done</button>
+          <button type="button" class="btn btn-primary grow" data-action="send-dj" data-id="${evId}">${icon('copy')}<span>Send to DJ</span></button>
+        </div>
+      </form>`);
+    const form = $('#musicForm');
+    const showEnd = () => {
+      const now = Store.getEvent(evId), t = startTimes(now), left = now.items.length - (t.length - 1);
+      $('#musicEnd').textContent = !t.length ? 'Fill in the start time and minutes to see when each item begins. Count your introduction in the minutes.'
+        : left ? `Minutes still missing for ${plural(now.items.filter(id => !musicOf(now, id).mins).length, 'item')}.` : `The show ends around ${fmtTime(t[t.length - 1])}.`;
+    };
+    form.addEventListener('input', (e) => {
+      const now = Store.getEvent(evId), row = e.target.closest('[data-item]');
+      if (row) {
+        const mins = Math.min(600, Math.max(0, Math.round(Number($('[name="mins"]', row).value)) || 0));
+        const entry = { song: $('[name="song"]', row).value.trim(), cue: $('[name="cue"]', row).value, mins };
+        Store.saveEvent({ ...now, music: { ...now.music, [row.dataset.item]: entry } });
+      } else Store.saveEvent({ ...now, start: e.target.value });
+      sheetState.dirty = true;
+      showEnd();
+    });
+    showEnd();
+  }
+
   function moveTo(evId, from, to) {
     eventItems(evId, (items) => { if (to >= 0 && to < items.length) items.splice(to, 0, items.splice(from, 1)[0]); });
   }
@@ -541,7 +618,7 @@
       const rows = [...listEl.children];
       const from = rows.indexOf(row);
       const mids = rows.map(r => { const b = r.getBoundingClientRect(); return b.top + scrollY + b.height / 2; });
-      const h = row.getBoundingClientRect().height + 8;
+      const h = row.getBoundingClientRect().height;
       const startY = e.clientY + scrollY;
       let pointerY = e.clientY, to = from, raf = 0;
       row.classList.add('dragging');
@@ -677,7 +754,7 @@
           <textarea name="content" required rows="9" placeholder="Write it exactly as you will say it…">${esc(parts.entry)}</textarea>
           <small class="field-hint">Two anchors? Start a line with the name — <b>Shruti:</b> … or <b>Both:</b> … Each anchor's lines get their own colour on stage. A line like <b># Entry</b> becomes a section heading.</small></label>
         ${exitBox ? sectionsBtn.replace(' / Exit', '') : sectionsBtn}
-        ${exitBox ? `<label class="field exit-field"><span>After the performance · Exit</span>
+        ${exitBox ? `<label class="field exit-field"><span>Exit, after the performance</span>
           <textarea name="exit" rows="5" placeholder="${EXIT_PLACEHOLDER}">${esc(parts.exit || '')}</textarea></label>
         <label class="field"><span>Stage points</span>
           <textarea name="points" rows="6" placeholder="A few cue words for each paragraph…">${esc(pointsOf(it))}</textarea>
@@ -793,7 +870,7 @@
   const ITEM_KEYS = ['id', 'type', 'title', 'content', 'category', 'event', 'language', 'tone'];
   async function eventLink(ev) {
     const items = ev.items.map(Store.get).filter(Boolean);
-    const data = { event: { ...pick(ev, EVENT_KEYS), assign: ev.assign || {}, items: items.map(i => i.id) }, items: items.map(i => ({ ...pick(i, ITEM_KEYS), myPoints: i.myPoints })) };
+    const data = { event: { ...pick(ev, EVENT_KEYS), assign: ev.assign || {}, start: ev.start, music: ev.music, items: items.map(i => i.id) }, items: items.map(i => ({ ...pick(i, ITEM_KEYS), myPoints: i.myPoints })) };
     let bytes = new TextEncoder().encode(JSON.stringify(data)), kind = 'j';
     if (window.CompressionStream) { bytes = await pipe(bytes, new CompressionStream('deflate')); kind = 'z'; }
     let bin = '';
@@ -813,6 +890,11 @@
     if (!okId(raw.event.id) || !raw.event.name) throw new Error('bad event');
     const event = { ...clean(raw.event, EVENT_KEYS), items: raw.event.items.filter(id => ids.has(id)) };
     event.assign = Object.fromEntries(Object.entries(raw.event.assign || {}).filter(([id, w]) => ids.has(id) && typeof w === 'string'));
+    // Links made before songs existed must not wipe the ones on this phone
+    if (/^\d\d:\d\d$/.test(raw.event.start)) event.start = raw.event.start;
+    if (raw.event.music && typeof raw.event.music === 'object') event.music = Object.fromEntries(Object.entries(raw.event.music)
+      .filter(([id, m]) => ids.has(id) && m && typeof m === 'object')
+      .map(([id, m]) => [id, { song: String(m.song ?? '').slice(0, 200), cue: DJ_CUES.includes(m.cue) ? m.cue : '', mins: Math.min(600, Math.max(0, Math.round(Number(m.mins)) || 0)) }]));
     return { event, items };
   }
 
@@ -824,6 +906,7 @@
       <div class="options">
         <button class="option" id="shareLink"><span class="option-icon">${icon('calendar')}</span><span><strong>Send the event</strong><small>Opens in MICSTER on the other phone, with every script</small></span></button>
         <button class="option" id="shareText"><span class="option-icon">${icon('script')}</span><span><strong>Send as text</strong><small>Plain text to read in WhatsApp</small></span></button>
+        <button class="option" data-action="send-dj" data-id="${ev.id}"><span class="option-icon">${icon('listplus')}</span><span><strong>Send to DJ</strong><small>Only the order, songs and times, no scripts</small></span></button>
       </div>
       <p class="hint small">The other phone gets a copy. After you change something, send it again to update theirs.</p>`);
     $('#shareLink').onclick = () => { closeSheet(); send({ title: ev.name, url: link }, link); };
@@ -837,7 +920,7 @@
     const { event, items } = got;
     const have = Store.getEvent(event.id);
     openSheet(have ? 'Update this event?' : 'Add this event?', `
-      <p class="muted sheet-lead"><strong>${esc(event.name)}</strong> · ${plural(event.items.length, 'item')}${event.anchors ? ` · ${esc(event.anchors)}` : ''}</p>
+      <p class="muted sheet-lead"><strong>${esc(event.name)}</strong>, ${plural(event.items.length, 'item')}${event.anchors ? `, ${esc(event.anchors)}` : ''}</p>
       <ol class="import-list">${items.map(i => `<li>${esc(i.title)}</li>`).join('')}</ol>
       ${have ? '<p class="hint small">You already have this event. Its run order and scripts will be replaced with the shared version. Your ticks stay.</p>' : ''}
       <div class="sheet-foot"><button class="btn btn-primary grow" id="importGo">${icon('check')}<span>${have ? 'Update' : 'Add to My Events'}</span></button></div>`);
@@ -858,7 +941,7 @@
         ${events.map(e => `
           <button class="option" data-action="host-event" data-id="${e.id}">
             <span class="option-icon">${icon('calendar')}</span>
-            <span><strong>${esc(e.name)}</strong><small>${[e.type, plural(e.items.length, 'item')].join(' · ')}</small></span>
+            <span><strong>${esc(e.name)}</strong><small>${[e.type, plural(e.items.length, 'item')].join(', ')}</small></span>
           </button>`).join('')}
         <button class="option" data-action="host-list" data-value="favs">
           <span class="option-icon">${icon('heart')}</span>
@@ -1068,8 +1151,11 @@
     const duo = anchorsOf(ev).length > 1;
     const who = inter ? null : whoOf(ev, it.id);
     $('#liveCategory').innerHTML = (who ? `<span class="who-dot" style="--c:${colorOf(ev, who)}">${esc(who)}</span>` : '') +
-      esc(SEGMENTS[it.category] ? it.category : `${TYPE[it.type].label} · ${it.category}`);
+      esc(it.category);
     $('#liveTitle').textContent = it.title;
+    const { song, cue } = inter ? {} : musicOf(ev, it.id);
+    $('#liveSong').hidden = !song;
+    $('#liveSong').textContent = song ? `♪ ${song}${cue ? `, starts ${cue[0].toLowerCase()}${cue.slice(1)}` : ''}` : '';
     const solo = duo && Store.pref('solo');
     const me = meOf(ev);
     $('#liveSolo').hidden = !duo;
@@ -1113,7 +1199,7 @@
         ${parts.exit ? say(parts.exit) : `<button class="exit-empty" data-action="edit-exit" data-id="${it.id}"><strong>${icon('plus')} Exit script / Exit shayari</strong><small>${EXIT_PLACEHOLDER}</small></button>`}
       </section>` : '');
     const next = Store.get(live.queue[live.index + 1]);
-    $('#liveNext').textContent = inter ? `Back to — ${main.title}` : next ? `Up next — ${next.title}` : 'End of list';
+    $('#liveNext').textContent = inter ? `Back to: ${main.title}` : next ? `Up next: ${next.title}` : 'End of list';
     $('[data-action="live-prev"]', liveEl).disabled = !inter && live.index === 0;
     $('[data-action="live-next"]', liveEl).disabled = !inter && live.index === n - 1;
     const fav = Store.isFav(it.id);
@@ -1349,6 +1435,8 @@
     'live-points'(el, id, value) { Store.setPref('points', value === 'points'); renderLive(); },
     'live-solo'() { Store.setPref('solo', !Store.pref('solo')); renderLive(); },
     'share-event'(el, evId) { shareEvent(evId); },
+    music: (el, evId) => openMusic(evId),
+    'send-dj'(el, evId) { const text = djText(Store.getEvent(evId)); closeSheet(); send({ text }, text); },
     'paste-event'() {
       openSheet('Add a shared event', `
         <form id="pasteForm" class="form" novalidate>

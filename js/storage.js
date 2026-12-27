@@ -50,7 +50,7 @@ const Store = (() => {
   write(K.items, items);
   const storedEvents = read(K.events, []);
   const freshEvents = EVENT_DATA.filter(e => !seeded.includes(e.id) && !storedEvents.some(x => x && x.id === e.id));
-  write(K.seeded, [...[...SEEDS, ...EVENT_DATA].map(s => s.id), ...lateExits.map(s => `exit-${s.id}`), 'run-sg01']);
+  write(K.seeded, [...[...SEEDS, ...EVENT_DATA].map(s => s.id), ...lateExits.map(s => `exit-${s.id}`), 'run-sg01', 'when-e-somesh-pooja']);
   let favs = read(K.favs, []).filter(id => items.some(item => item.id === id));
   let recent = read(K.recent, []).filter(id => items.some(item => item.id === id));
   // Events saved by older versions: anchors were a list, and the opening sat outside the run order
@@ -83,6 +83,10 @@ const Store = (() => {
       const add = e.id === b.id ? late.filter(id => !e.items.includes(id)) : [];
       return add.length ? { ...e, items: [...e.items, ...add], assign: { ...e.assign, ...Object.fromEntries(add.map(id => [id, b.assign[id]])) } } : e;
     });
+  });
+  // Date, start time and place shipped after the event itself: filled in once, only where still empty
+  if (!seeded.includes('when-e-somesh-pooja')) EVENT_DATA.forEach(b => {
+    events = events.map(e => e.id === b.id ? { ...e, date: e.date || b.date, start: e.start || b.start, venue: e.venue || b.venue } : e);
   });
   write(K.events, events);
   let prefs = { fontSize: 30, ...read(K.prefs, {}) };
