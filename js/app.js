@@ -33,11 +33,11 @@
     'Break / Note': 'Cue for DJ, photographer, food, timing…'
   };
   // Co-anchors: names on the event, who reads each item, and "Name:" lines inside a script
-  const ANCHOR_COLORS = ['#35a8c4', '#f2689d', '#9a8cf0', '#e8853c'];
+  const ANCHOR_COLORS = ['var(--text)', 'var(--gold)', 'var(--faint)', 'color-mix(in srgb, var(--gold) 55%, var(--faint))'];
   const anchorsOf = (ev) => ev && ev.anchors ? [...new Set(ev.anchors.split(/[,،\/&]+/).map(n => n.trim()).filter(Boolean))].slice(0, 4) : [];
   const meOf = (ev) => { const a = anchorsOf(ev); return ev && a.includes(ev.me) ? ev.me : a[0]; };
   const whoOf = (ev, id) => { const w = ev && ev.assign && ev.assign[id]; return w === 'Both' || anchorsOf(ev).includes(w) ? w : null; };
-  const colorOf = (ev, who) => who === 'Both' || !who ? 'var(--gold)' : ANCHOR_COLORS[anchorsOf(ev).indexOf(who)] || 'var(--gold)';
+  const colorOf = (ev, who) => who === 'Both' || !who ? 'var(--muted)' : ANCHOR_COLORS[anchorsOf(ev).indexOf(who)] || 'var(--muted)';
   const BOTH_WORDS = ['both', 'dono', 'donon', 'दोनों', 'all'];
   function speakerOf(ev, prefix) {
     const p = prefix.trim().toLowerCase();
@@ -160,14 +160,18 @@
   const themeButton = $('#themeToggle');
   const fullscreenButton = $('#fullscreenToggle');
   function applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
+    const root = document.documentElement;
+    root.classList.add('theme-switch');   // every colour changes at once, never half light and half dark
+    root.dataset.theme = theme;
+    getComputedStyle(document.body).color;
+    setTimeout(() => root.classList.remove('theme-switch'), 50);
     if (themeButton) {
       themeButton.innerHTML = `<svg class="icon"><use href="#i-${theme === 'dark' ? 'sun' : 'moon'}"/></svg>`;
       themeButton.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
       themeButton.title = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
     }
     const meta = $('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#0c1812' : '#eef2ea';
+    if (meta) meta.content = theme === 'dark' ? '#0b141a' : '#f0f2f5';
   }
   applyTheme(Store.pref('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   themeButton?.addEventListener('click', () => {
@@ -230,7 +234,7 @@
     pill.style.cssText = `width:${on.offsetWidth - gap * 2}px;height:${on.offsetHeight - gap * 2}px;transform:translate(${on.offsetLeft + gap}px,${on.offsetTop + gap}px)`;
   }
   addEventListener('resize', movePill);
-  document.fonts?.ready.then(movePill);
+  { const seen = new ResizeObserver(movePill); $$('.nav-link').forEach(link => seen.observe(link)); } // tabs change width when the font arrives
 
   // Deleting takes a 1-second hold; letting go early cancels it
   const HOLD_MS = 1000;
@@ -382,20 +386,20 @@
         ${up ? heroEvent(up) : `<button class="btn btn-primary btn-lg btn-block" data-action="start-hosting">${icon('mic')}<span>Start Hosting</span></button>`}
 
         <section class="section quick-section">
-          <div class="quick-grid">
-            <a class="quick" href="#scripts">${icon('script')}<strong>Scripts</strong><span>${scripts.length} ready</span></a>
-            <a class="quick" href="#shayari">${icon('quote')}<strong>Shayari</strong><span>${Store.items('shayari').length} ready</span></a>
-            <a class="quick" href="#events">${icon('calendar')}<strong>My Events</strong><span>${plural(events.length, 'event')}</span></a>
-            <a class="quick" href="#favourites">${icon('heart')}<strong>Favourites</strong><span>${Store.favs().length} saved</span></a>
+          <div class="cat-grid home-boxes">
+            <a class="cat-box" href="#scripts"><strong>Scripts</strong><small>${scripts.length}</small></a>
+            <a class="cat-box" href="#shayari"><strong>Shayari</strong><small>${Store.items('shayari').length}</small></a>
+            <a class="cat-box" href="#events"><strong>My Events</strong><small>${events.length}</small></a>
+            <a class="cat-box" href="#favourites"><strong>Favourites</strong><small>${Store.favs().length}</small></a>
           </div>
         </section>
 
         <section class="section">
           <h2 class="section-title">Browse by event</h2>
-          <div class="event-grid">
+          <div class="cat-grid home-boxes">
             ${kinds.map(([e, n]) => `
-              <button class="event-tile" data-action="browse-event" data-value="${esc(e)}">
-                <span>${esc(e)}</span><small>${plural(n, 'script')}</small>
+              <button class="cat-box" data-action="browse-event" data-value="${esc(e)}">
+                <strong>${esc(e)}</strong><small>${n}</small>
               </button>`).join('')}
           </div>
         </section>
