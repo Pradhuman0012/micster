@@ -387,8 +387,9 @@
 
         <section class="section quick-section">
           <div class="cat-grid home-boxes">
-            <a class="cat-box" href="#scripts"><strong>Scripts</strong><small>${scripts.length}</small></a>
+            <button class="cat-box" data-action="browse-event" data-value="All"><strong>Scripts</strong><small>${scripts.length}</small></button>
             <a class="cat-box" href="#shayari"><strong>Shayari</strong><small>${Store.items('shayari').length}</small></a>
+            <button class="cat-box" data-action="browse-questions"><strong>Questions</strong><small>${scripts.filter(s => s.category === 'Audience Question').length}</small></button>
             <a class="cat-box" href="#events"><strong>My Events</strong><small>${events.length}</small></a>
             <a class="cat-box" href="#favourites"><strong>Favourites</strong><small>${Store.favs().length}</small></a>
           </div>
@@ -1504,7 +1505,11 @@
       $('#libList').scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
     'browse-event'(el, id, value) {
-      Object.assign(libState.script, { event: value, cat: 'All', q: '' });
+      Object.assign(libState.script, { event: value, lang: 'All', cat: 'All', q: '' });
+      location.hash = '#scripts';
+    },
+    'browse-questions'() {
+      Object.assign(libState.script, { event: 'All', lang: 'All', cat: 'Audience Question', q: '' });
       location.hash = '#scripts';
     },
     'fav-tab'(el, id, value) { favTab = value; rerender(); },
