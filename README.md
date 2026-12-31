@@ -42,7 +42,7 @@ MICSTER includes a web app manifest and service worker. On supported browsers, u
 Use the top-right controls to switch light/dark theme or enter browser fullscreen. In Live Hosting Mode, pinch with two fingers to adjust reading text size.
 
 ## Running an event
-- **Run order:** drag ⠿ to reorder, or use ⋯ for Move to top / up / down / end, Edit and Remove.
+- **Run order:** drag the dotted handle to reorder, or use the three-dot menu for Move to top / up / down / end, Edit and Remove.
 - **Done ticks:** tick ✓ as you go; the progress bar shows what is done and what is up now. "Continue from #n" resumes at the first item not done.
 - **Games, questions, call-ups:** "+ Game / Q / Call" adds a Game, Audience Question, Call on Stage, Intro, Outro or Break / Note straight into the run order.
 - **Live Mode:** tap the counter (e.g. 2 / 6) to see the whole programme, jump to any item, bring one up next, or add a game / question as next. Next ticks the current item done. The ❝ button reads a quick shayari, then "Back to script" returns.

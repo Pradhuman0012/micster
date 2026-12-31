@@ -100,14 +100,14 @@
   };
   const withExit = (entry, exit) => !exit ? entry : EXIT_HEAD.test(entry) ? `${entry}\n\n${exit}` : `${entry}\n\n# Exit\n${exit}`;
   const exitNote = (it) => ({
-    ready: ' <span class="exit-note">Exit ✓</span>',
+    ready: ` <span class="exit-note">${icon('check')}Exit</span>`,
     empty: ' <span class="exit-note unwritten">Exit not written</span>'
   })[exitState(it)] || '';
   const whoBadge = (ev, id) => {
     const w = whoOf(ev, id);
     return w ? `<span class="who-dot" style="--c:${colorOf(ev, w)}">${esc(w)}</span>` : '';
   };
-  const kindOf = (it) => SEGMENTS[it.category] ? `★ ${esc(it.category)}` : esc(it.category);
+  const kindOf = (it) => esc(it.category);
   const TYPE = {
     script: { label: 'Script', plural: 'Scripts', cats: [...SCRIPT_CATEGORIES, ...Object.keys(SEGMENTS)], icon: 'script' },
     shayari: { label: 'Shayari', plural: 'Shayari', cats: SHAYARI_CATEGORIES, icon: 'quote' }
@@ -118,6 +118,8 @@
   function toast(msg) {
     const t = $('#toast');
     t.textContent = msg;
+    // An open sheet is in the browser's top layer; re-showing the popover puts the message above it
+    if (t.showPopover) { t.classList.remove('show'); if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); void t.offsetWidth; }
     t.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
@@ -189,28 +191,100 @@
     }
   });
 
+  // ---------- Motion ----------
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const tick = (ms = 5) => navigator.vibrate && navigator.vibrate(ms);   // Android only; iPhones have no web vibration
+
+  // The words you tap travel to where they sit on the next screen
+  function morph(from, to, run) {
+    if (!from || !document.startViewTransition || calm.matches) { run(); return; }
+    from.style.viewTransitionName = 'morph';
+    const t = document.startViewTransition(() => {
+      from.style.viewTransitionName = '';
+      run();
+      const el = $(to);
+      if (el) el.style.viewTransitionName = 'morph';
+    });
+    t.ready.catch(() => {});   // skipped, e.g. tapped twice: the screen still changes
+    t.finished.catch(() => {}).then(() => { const el = $(to); if (el) el.style.viewTransitionName = ''; });
+  }
+
+  // Counts marked data-roll: only the digits that changed roll over
+  const rolled = {};
+  function rollNumbers(root) {
+    $$('[data-roll]', root).forEach(el => {
+      const key = el.dataset.roll, now = el.textContent, was = rolled[key];
+      rolled[key] = now;
+      if (was === undefined || was === now) return;
+      const len = Math.max(now.length, was.length), a = now.padStart(len), b = was.padStart(len);
+      el.innerHTML = [...a].map((c, i) => c === b[i] || c === ' ' ? c.trim()
+        : `<span class="roll${+now < +was ? ' down' : ''}" data-old="${b[i].trim()}">${c}</span>`).join('');
+    });
+  }
+
+  // One pill that slides between the tabs
+  function movePill() {
+    const on = $('.nav-link.active'), pill = $('.nav-pill');
+    if (!on) return;
+    const gap = innerWidth < 1024 ? 6 : 0;   // the bottom bar's tabs touch its edges, the side bar's do not
+    pill.style.cssText = `width:${on.offsetWidth - gap * 2}px;height:${on.offsetHeight - gap * 2}px;transform:translate(${on.offsetLeft + gap}px,${on.offsetTop + gap}px)`;
+  }
+  addEventListener('resize', movePill);
+  document.fonts?.ready.then(movePill);
+
+  // Deleting takes a 1-second hold; letting go early cancels it
+  const HOLD_MS = 1000;
+  let hold = null;
+  function endHold() {
+    if (!hold) return;
+    clearTimeout(hold.timer);
+    hold.el.classList.remove('holding');
+    hold = null;
+  }
+  const HOLD_HINT = 'Hold for 1 second to delete';
+  function startHold(e) {
+    const el = e.target.closest?.('[data-hold]');
+    if (!el || hold || (e.type === 'keydown' ? !['Enter', ' '].includes(e.key) : e.button !== 0)) return;
+    if (e.type === 'keydown') e.preventDefault();
+    el.classList.add('holding');
+    hold = { el, timer: setTimeout(() => { endHold(); tick(15); holdActions[el.dataset.hold](el.dataset.id); }, HOLD_MS) };
+  }
+  document.addEventListener('keyup', () => { if (hold) toast(HOLD_HINT); });
+  document.addEventListener('pointerdown', startHold);
+  document.addEventListener('keydown', startHold);
+  ['pointerup', 'pointercancel', 'keyup', 'blur'].forEach(t => addEventListener(t, endHold));
+  document.addEventListener('pointerout', (e) => { if (hold && !hold.el.contains(e.relatedTarget)) endHold(); });
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest?.('[data-hold]')) e.preventDefault(); });
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest?.('[data-hold]');
+    if (!el) return;
+    if (e.detail) toast(HOLD_HINT);
+    // Screen readers press without holding, so they get a question instead
+    else if (confirm('Delete this? It cannot be undone.')) holdActions[el.dataset.hold](el.dataset.id);
+  });
+
   // ---------- Rendering blocks ----------
   const queues = {}; // list key -> ordered ids, used to open Live Mode with prev/next
 
   // Cards: one big "Read live" action, the rest as icons. Shayari show their full lines, quote-style.
   function card(it) {
     const fav = Store.isFav(it.id);
-    const favBtn = `<button class="fav-btn${fav ? ' on' : ''}" data-action="fav" data-id="${it.id}" aria-pressed="${fav}" aria-label="Favourite">${icon('heart')}</button>`;
+    const favBtn = `<button class="fav-btn${fav ? ' on' : ''}" data-action="fav" data-id="${it.id}" aria-pressed="${fav}" aria-label="Favourite"><span class="heart">${icon('heart')}${icon('heart', 'icon liquid')}</span></button>`;
     const foot = `
       <div class="card-foot">
-        <button class="btn btn-primary btn-sm read-btn" data-action="present" data-id="${it.id}">${icon('play')}<span>Read live</span></button>
+        <button class="btn btn-gold btn-sm read-btn" data-action="present" data-id="${it.id}">${icon('play')}<span>Read live</span></button>
         <button class="icon-btn" data-action="copy" data-id="${it.id}" aria-label="Copy" title="Copy">${icon('copy')}</button>
         <button class="icon-btn" data-action="add-to-event" data-id="${it.id}" aria-label="Add to event" title="Add to event">${icon('listplus')}</button>
         <button class="icon-btn" data-action="edit" data-id="${it.id}" aria-label="Edit" title="Edit">${icon('edit')}</button>
       </div>`;
-    const pillsHtml = [it.type === 'script' && it.event !== 'All Events' ? it.event : null, it.language, it.tone]
-      .filter(Boolean).map(m => `<span class="pill">${esc(m)}</span>`).join('');
+    const meta = [it.type === 'script' && it.event !== 'All Events' ? it.event : null, it.language, it.tone]
+      .filter(Boolean).map(esc).join(', ');
 
     if (it.type === 'shayari') return `
       <article class="card shayari-card" data-id="${it.id}">
         <div class="card-top"><span class="card-tag">${esc(it.category)}</span>${it.custom ? '<span class="mine">Mine</span>' : ''}${favBtn}</div>
         <blockquote class="shayari-text" data-action="present" data-id="${it.id}">${esc(it.content)}</blockquote>
-        <p class="shayari-sign">— ${esc(it.title)}</p>
+        <p class="shayari-sign">${esc(it.title)}</p>
         ${foot}
       </article>`;
 
@@ -220,7 +294,7 @@
         <h3 class="card-title"><button class="card-link" data-action="present" data-id="${it.id}">${esc(it.title)}</button></h3>
         <p class="card-text">${esc((exitState(it) ? splitExit(it.content).entry : it.content).replace(/\s*\n\s*/g, ' '))}</p>
         ${exitState(it) ? `<button class="card-exit${exitState(it) === 'ready' ? ' ready' : ''}" data-action="edit-exit" data-id="${it.id}">${icon(exitState(it) === 'ready' ? 'mic' : 'plus')}<span><strong>${exitState(it) === 'ready' ? 'Exit' : 'Exit script / Exit shayari'}</strong>${exitState(it) === 'ready' ? `<small>${esc(splitExit(it.content).exit.replace(/\s*\n\s*/g, ' '))}</small>` : ''}</span></button>` : ''}
-        <div class="pills">${pillsHtml}</div>
+        <p class="card-meta">${meta}</p>
         ${foot}
       </article>`;
   }
@@ -278,7 +352,7 @@
           <h2>${esc(ev.name)}</h2>
           <p>${[fmtDate(ev.date), ev.venue, anchorsOf(ev).join(' & ')].filter(Boolean).map(esc).join(', ')}</p>
           ${progressBar(ev)}
-          <p class="hero-next"><span>${done} of ${ev.items.length} done</span>${done < ev.items.length && it ? `<strong>Up now: ${esc(it.title)}</strong>` : ''}</p>
+          <p class="hero-next"><span><span data-roll="done-${ev.id}">${done}</span> of ${ev.items.length} done</span>${done < ev.items.length && it ? `<strong>Up now: ${esc(it.title)}</strong>` : ''}</p>
         </a>
         <button class="btn btn-primary btn-lg btn-block" data-action="host-event" data-id="${ev.id}" data-index="${next}">${icon('mic')}<span>${done && done < ev.items.length ? `Continue from #${next + 1}` : 'Start Hosting'}</span></button>
         <button class="link hero-other" data-action="start-hosting">Host something else</button>
@@ -292,12 +366,13 @@
     const favs = Store.favs().slice(0, 4);
     const events = Store.events();
     const up = nextEvent(events);
+    const name = meOf(up);
+    const kinds = EVENT_TYPES.map(e => [e, scripts.filter(s => s.event === e).length]).filter(([, n]) => n);
 
     view.innerHTML = `
       <header class="home-head">
         <div class="brand"><span class="brand-mark">${icon('mic')}</span><span class="brand-name">MICSTER</span></div>
-        <p class="greet">${greet}, host</p>
-        <h1 class="display">Your Stage. Your Words.<br>Your Moment.</h1>
+        <h1 class="display">${greet}${name ? `, ${esc(name)}` : ''}</h1>
       </header>
 
       ${searchBox('homeSearch', 'Search scripts, shayari, events…', homeQuery)}
@@ -318,9 +393,9 @@
         <section class="section">
           <h2 class="section-title">Browse by event</h2>
           <div class="event-grid">
-            ${EVENT_TYPES.map(e => `
+            ${kinds.map(([e, n]) => `
               <button class="event-tile" data-action="browse-event" data-value="${esc(e)}">
-                <span>${esc(e)}</span><small>${plural(scripts.filter(s => s.event === e).length, 'script')}</small>
+                <span>${esc(e)}</span><small>${plural(n, 'script')}</small>
               </button>`).join('')}
           </div>
         </section>
@@ -445,8 +520,8 @@
             `<button class="btn btn-primary" data-action="new-event">${icon('plus')}<span>Create your first event</span></button>`)}
       <div class="more-links">
         <button class="link" data-action="paste-event">${icon('listplus')} Add an event from a shared link</button>
-        <button class="link" data-action="reset-data">${icon('check')} Match the latest app version</button>
-        ${Store.hasBackup() ? `<button class="link" data-action="undo-reset">${icon('left')} Undo: bring my old data back</button>` : ''}
+        <button class="link" data-action="reset-data">${icon('refresh')} Match the latest app version</button>
+        ${Store.hasBackup() ? `<button class="link" data-action="undo-reset">${icon('undo')} Undo: bring my old data back</button>` : ''}
       </div>`;
   }
 
@@ -482,7 +557,7 @@
 
       ${items.length ? `
         <div class="progress-card">
-          <div class="progress-top"><strong>${done.size} of ${items.length} done</strong><span>${items.length - done.size} left</span></div>
+          <div class="progress-top"><strong><span data-roll="done-${ev.id}">${done.size}</span> of ${items.length} done</strong><span><span data-roll="left-${ev.id}">${items.length - done.size}</span> left</span></div>
           <div class="progress"><span style="width:${pct}%"></span></div>
           ${done.size < items.length ? `<p class="progress-next">Up now: <strong>${esc(items[next].title)}</strong></p>` : '<p class="progress-next">Everything is done. Great show!</p>'}
         </div>` : ''}
@@ -491,10 +566,10 @@
       <div class="btn-row">
         <button class="btn btn-ghost" data-action="edit-event" data-id="${ev.id}">${icon('edit')}<span>Edit</span></button>
         <button class="btn btn-ghost" data-action="quick-shayari">${icon('quote')}<span>Shayari</span></button>
-        <button class="btn btn-ghost" data-action="share-event" data-id="${ev.id}" ${items.length ? '' : 'disabled'}>${icon('copy')}<span>Share</span></button>
-        <button class="btn btn-ghost danger" data-action="delete-event" data-id="${ev.id}" aria-label="Delete event">${icon('trash')}</button>
+        <button class="btn btn-ghost" data-action="share-event" data-id="${ev.id}" ${items.length ? '' : 'disabled'}>${icon('share')}<span>Share</span></button>
+        <button class="btn btn-ghost danger" data-hold="delete-event" data-id="${ev.id}" aria-label="Hold to delete event" title="Hold to delete">${icon('trash')}</button>
       </div>
-      ${items.length ? `<button class="option music-open" data-action="music" data-id="${ev.id}"><span class="option-icon">${icon('listplus')}</span><span><strong>Songs and timing</strong><small>${songCount(ev) ? `${plural(songCount(ev), 'song')} added` : 'Add songs, then send the list to the DJ'}</small></span></button>` : ''}
+      ${items.length ? `<button class="option music-open" data-action="music" data-id="${ev.id}"><span class="option-icon">${icon('music')}</span><span><strong>Songs and timing</strong><small>${songCount(ev) ? `${plural(songCount(ev), 'song')} added` : 'Add songs, then send the list to the DJ'}</small></span></button>` : ''}
 
       <section class="section">
         <div class="section-head">
@@ -505,22 +580,22 @@
           </div>
         </div>
         ${items.length ? `
-        ${items.length > 1 ? '<p class="hint small">Tap a row to host from there. Drag ⠿ to reorder.</p>' : ''}
+        ${items.length > 1 ? `<p class="hint small">Tap a row to host from there. Drag ${icon('grip')} to reorder.</p>` : ''}
         <ol class="run" id="runList">${items.map((it, i) => {
           const d = done.has(it.id);
           return `
           <li class="run-row${d ? ' done' : ''}${i === next && !d ? ' now' : ''}">
-            <span class="drag-handle" aria-hidden="true" title="Drag to reorder">⠿</span>
+            <span class="drag-handle" aria-hidden="true" title="Drag to reorder">${icon('grip')}</span>
             <button class="check${d ? ' on' : ''}" data-action="toggle-done" data-id="${ev.id}" data-value="${it.id}" aria-pressed="${d}" aria-label="Mark done">${icon('check')}</button>
             <button class="run-main" data-action="host-event" data-id="${ev.id}" data-index="${i}">
               <span class="run-num">${i + 1}</span>
               <strong>${esc(it.title)}</strong>
               <small>${times[i] !== undefined ? `<b class="run-time">${fmtTime(times[i])}</b> ` : ''}${kindOf(it)}${exitNote(it)}</small>
-              ${musicOf(ev, it.id).song ? `<small class="run-song">♪ ${esc(musicOf(ev, it.id).song)}</small>` : ''}
+              ${musicOf(ev, it.id).song ? `<small class="run-song">${icon('music')} ${esc(musicOf(ev, it.id).song)}</small>` : ''}
             </button>
             ${anchorsOf(ev).length > 1 ? (() => { const w = whoOf(ev, it.id); return `<button class="who${w ? '' : ' unset'}" style="--c:${colorOf(ev, w)}" data-action="cycle-who" data-id="${ev.id}" data-value="${it.id}" aria-label="Who reads this">${w ? esc(w) : 'Who?'}</button>`; })() : ''}
             ${i === next && !d ? '<span class="now-tag">Now</span>' : ''}
-            <button class="icon-btn sm" data-action="row-menu" data-id="${ev.id}" data-index="${i}" aria-label="More options">⋯</button>
+            <button class="icon-btn sm" data-action="row-menu" data-id="${ev.id}" data-index="${i}" aria-label="More options">${icon('more')}</button>
           </li>`;
         }).join('')}</ol>`
           : emptyState('listplus', 'Build your run order', 'Add scripts and shayari in the order you will read them on stage.',
@@ -582,7 +657,7 @@
         <p class="hint small" id="musicEnd"></p>
         <div class="sheet-foot">
           <button type="button" class="btn btn-ghost" data-action="close-sheet">Done</button>
-          <button type="button" class="btn btn-primary grow" data-action="send-dj" data-id="${evId}">${icon('copy')}<span>Send to DJ</span></button>
+          <button type="button" class="btn btn-primary grow" data-action="send-dj" data-id="${evId}">${icon('share')}<span>Send to DJ</span></button>
         </div>
       </form>`);
     const form = $('#musicForm');
@@ -620,13 +695,18 @@
       const mids = rows.map(r => { const b = r.getBoundingClientRect(); return b.top + scrollY + b.height / 2; });
       const h = row.getBoundingClientRect().height;
       const startY = e.clientY + scrollY;
-      let pointerY = e.clientY, to = from, raf = 0;
+      let pointerY = e.clientY, lastY = e.clientY, tilt = 0, to = from, raf = 0;
       row.classList.add('dragging');
       handle.setPointerCapture(e.pointerId);
       const update = () => {
         const dy = pointerY + scrollY - startY;
-        row.style.transform = `translateY(${dy}px)`;
+        // Leans with the finger's speed and settles when it stops
+        tilt += (Math.max(-3, Math.min(3, (pointerY - lastY) * .4)) - tilt) * .2;
+        lastY = pointerY;
+        row.style.transform = `translateY(${dy}px) rotate(${calm.matches ? 0 : tilt.toFixed(2)}deg)`;
+        const was = to;
         to = mids.reduce((n, m, i) => n + (i !== from && mids[from] + dy > m ? 1 : 0), 0);
+        if (to !== was) tick();
         rows.forEach((r, i) => {
           if (r === row) return;
           const shift = from < to && i > from && i <= to ? -h : from > to && i >= to && i < from ? h : 0;
@@ -698,6 +778,8 @@
     });
     document.body.classList.toggle('on-home', render === viewHome);   // theme/fullscreen buttons live on Home
     render(arg && decodeURIComponent(arg));
+    movePill();
+    rollNumbers(view);
     if (keepScroll !== true) window.scrollTo(0, 0);
   }
   const rerender = () => route(true);
@@ -716,8 +798,17 @@
       </div>`;
     sheetState.refresh = null;
     sheetState.live = false;
-    if (!sheet.open) sheet.showModal();
+    if (!sheet.open) { view.style.transformOrigin = `50% ${scrollY + innerHeight / 2}px`; sheet.showModal(); }
   }
+  // Phone keyboards cover the page instead of shrinking it: lift the sheet so the field and its Save button stay in view
+  const vv = window.visualViewport;
+  function fitKeyboard() {
+    const kb = vv.scale > 1.01 ? 0 : Math.max(0, innerHeight - vv.height - vv.offsetTop);
+    const open = kb > 120;   // smaller changes are the browser's own bars
+    document.documentElement.style.setProperty('--kb', open ? `${Math.round(kb)}px` : '0px');
+    if (open && sheet.contains(document.activeElement)) document.activeElement.scrollIntoView({ block: 'nearest' });
+  }
+  if (vv) ['resize', 'scroll'].forEach(e => vv.addEventListener(e, fitKeyboard));
   const closeSheet = () => sheet.open && sheet.close();
 
   sheet.addEventListener('close', () => {
@@ -767,7 +858,7 @@
         </div>
         <p class="form-error" hidden>Please add a title and the text.</p>
         <div class="sheet-foot">
-          ${id && !fromLive ? `<button type="button" class="btn btn-ghost danger" data-action="delete-item" data-id="${id}">${icon('trash')}<span>Delete</span></button>` : ''}
+          ${id && !fromLive ? `<button type="button" class="btn btn-ghost danger" data-hold="delete-item" data-id="${id}">${icon('trash')}<span>Hold to delete</span></button>` : ''}
           <button type="submit" class="btn btn-primary grow">Save</button>
         </div>
       </form>`);
@@ -906,7 +997,7 @@
       <div class="options">
         <button class="option" id="shareLink"><span class="option-icon">${icon('calendar')}</span><span><strong>Send the event</strong><small>Opens in MICSTER on the other phone, with every script</small></span></button>
         <button class="option" id="shareText"><span class="option-icon">${icon('script')}</span><span><strong>Send as text</strong><small>Plain text to read in WhatsApp</small></span></button>
-        <button class="option" data-action="send-dj" data-id="${ev.id}"><span class="option-icon">${icon('listplus')}</span><span><strong>Send to DJ</strong><small>Only the order, songs and times, no scripts</small></span></button>
+        <button class="option" data-action="send-dj" data-id="${ev.id}"><span class="option-icon">${icon('music')}</span><span><strong>Send to DJ</strong><small>Only the order, songs and times, no scripts</small></span></button>
       </div>
       <p class="hint small">The other phone gets a copy. After you change something, send it again to update theirs.</p>`);
     $('#shareLink').onclick = () => { closeSheet(); send({ title: ev.name, url: link }, link); };
@@ -1023,15 +1114,21 @@
     const data = Object.fromEntries(new FormData(form));
     Object.keys(data).forEach(k => { data[k] = String(data[k]).trim(); });
 
-    if (form.id === 'itemForm') {
+    const fail = (field, msg) => {
       const err = $('.form-error', form);
-      if (!data.title || !data.content) { err.textContent = 'Please add a title and the text.'; err.hidden = false; return; }
+      if (msg) err.textContent = msg;
+      err.hidden = false;
+      form.elements[field].focus();
+    };
+
+    if (form.id === 'itemForm') {
+      if (!data.title || !data.content) { fail(data.title ? 'content' : 'title', 'Please add a title and the text.'); return; }
       const { exit, points, ...fields } = data;
       const old = form.dataset.id && Store.get(form.dataset.id);
       if (points) {
         const paras = entryParas(anchorEvent(), data.content).filter(b => !b.head).length;
         const n = points.split(/\n\s*\n/).length;
-        if (n > paras) { err.textContent = `There are ${n} points but only ${paras} paragraphs in the script. Remove the extra points.`; err.hidden = false; return; }
+        if (n > paras) { fail('points', `There are ${n} points but only ${paras} paragraphs in the script. Remove the extra points.`); return; }
       }
       // Kept as the anchor's own only once points or words change, so untouched scripts follow the app
       if (points !== undefined && (points || (old && pointsOf(old))) &&
@@ -1051,13 +1148,13 @@
 
     if (form.id === 'pasteForm') {
       const m = data.link.match(/#import\/([\w-]+)/);
-      if (!m) { $('.form-error', form).hidden = false; return; }
+      if (!m) { fail('link'); return; }
       openImport(m[1]);
       return;
     }
 
     if (form.id === 'segForm') {
-      if (!data.title) { $('.form-error', form).hidden = false; return; }
+      if (!data.title) { fail('title'); return; }
       const itemId = Store.saveItem({ ...data, content: data.content || data.title, type: 'script',
         event: 'All Events', language: 'Hinglish', tone: 'Fun' });
       const at = form.dataset.at === '' ? null : Number(form.dataset.at);
@@ -1071,7 +1168,7 @@
     }
 
     if (form.id === 'eventForm') {
-      if (!data.name) { $('.form-error', form).hidden = false; return; }
+      if (!data.name) { fail('name'); return; }
       const id = form.dataset.id;
       const payload = { ...data, id: id || undefined };
       if (!id && form.dataset.item) payload.items = [form.dataset.item];
@@ -1081,7 +1178,13 @@
     }
 
     sheetState.dirty = true;
-    closeSheet();
+    const btn = $('button[type="submit"]', form);
+    if (calm.matches || !btn) { closeSheet(); return; }
+    btn.disabled = true;   // also stops a second Enter from saving twice
+    btn.classList.add('saved');
+    btn.setAttribute('aria-label', 'Saved');
+    btn.innerHTML = icon('check');
+    setTimeout(() => { if (sheet.contains(form)) closeSheet(); }, 500);
   });
 
   // ---------- Live Hosting Mode ----------
@@ -1145,7 +1248,8 @@
     const main = Store.get(live.queue[live.index]);
     const n = live.queue.length;
     const inter = !!live.interlude;
-    $('#liveCounter').innerHTML = `${inter ? (it.type === 'script' ? esc(it.category) : 'Shayari') : `${live.index + 1} / ${n}`} ${icon('down')}`;
+    $('#liveCounter').innerHTML = `${inter ? (it.type === 'script' ? esc(it.category) : 'Shayari') : `<span data-roll="live">${live.index + 1}</span> / ${n}`} ${icon('down')}`;
+    rollNumbers($('#liveCounter'));
     $('#liveResume').hidden = !inter;
     const ev = live.evId && Store.getEvent(live.evId);
     const duo = anchorsOf(ev).length > 1;
@@ -1155,7 +1259,7 @@
     $('#liveTitle').textContent = it.title;
     const { song, cue } = inter ? {} : musicOf(ev, it.id);
     $('#liveSong').hidden = !song;
-    $('#liveSong').textContent = song ? `♪ ${song}${cue ? `, starts ${cue[0].toLowerCase()}${cue.slice(1)}` : ''}` : '';
+    $('#liveSong').innerHTML = song ? `${icon('music')} ${esc(song)}${cue ? `, starts ${esc(cue[0].toLowerCase() + cue.slice(1))}` : ''}` : '';
     const solo = duo && Store.pref('solo');
     const me = meOf(ev);
     $('#liveSolo').hidden = !duo;
@@ -1242,7 +1346,7 @@
         return `
           <li class="run-row${d ? ' done' : ''}${now ? ' now' : ''}">
             <button class="run-main" data-action="live-jump" data-index="${i}">
-              <strong>${d ? '✓ ' : ''}${i + 1}. ${esc(it.title)}</strong>
+              <strong>${d ? icon('check') + ' ' : ''}${i + 1}. ${esc(it.title)}</strong>
               <small>${whoBadge(evNow, id)}${kindOf(it)}</small>
             </button>
             ${now ? '<span class="now-tag">Now</span>' : i > live.index + 1 ? `<button class="btn btn-ghost btn-sm" data-action="live-up-next" data-index="${i}">Next</button>` : ''}
@@ -1267,7 +1371,7 @@
           <p class="card-tag">${esc(i.category)}</p>
           <p class="qs-text">${i.type === 'script' ? `<strong>${esc(i.title)}</strong>` : esc(i.content)}</p>
           <div class="qs-actions">
-            <button class="btn btn-primary btn-sm" data-action="qs-read" data-id="${i.id}">${icon('play')}<span>Read</span></button>
+            <button class="btn btn-gold btn-sm" data-action="qs-read" data-id="${i.id}">${icon('play')}<span>Read</span></button>
             <button class="icon-btn" data-action="copy" data-id="${i.id}" aria-label="Copy">${icon('copy')}</button>
           </div>
         </div>`).join('') || emptyState('quote', 'No shayari yet', 'Add your own from the Shayari tab.');
@@ -1340,28 +1444,37 @@
     Store.saveEvent({ ...ev, items });
   };
 
+  const holdActions = {
+    'delete-item'(id) {
+      Store.deleteItem(id);
+      sheetState.dirty = true;
+      closeSheet();
+      toast('Deleted, also from your events');
+    },
+    'delete-event'(id) {
+      Store.deleteEvent(id);
+      toast('Event deleted. Your scripts are still in the library.');
+      location.hash = '#events';
+    }
+  };
+
   const actions = {
     present(el, id) {
       const key = el.closest('[data-list]')?.dataset.list;
       const ids = (key && queues[key]) || [id];
-      openLive(ids, ids.indexOf(id));
+      const box = el.closest('.card, .row');
+      const verse = box && $('.shayari-text', box);
+      morph(verse || (box && $('.card-title, .row-text strong', box)), verse ? '#liveText' : '#liveTitle', () => openLive(ids, ids.indexOf(id)));
     },
     copy: (el, id) => copyItem(id),
     fav(el, id) {
       const on = Store.toggleFav(id);
-      $$(`[data-action="fav"][data-id="${id}"]`).forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      $$(`[data-action="fav"][data-id="${id}"]`).forEach(b => { b.classList.toggle('on', on); b.classList.toggle('pop', on); b.setAttribute('aria-pressed', on); });
       toast(on ? 'Added to favourites' : 'Removed from favourites');
       if (location.hash === '#favourites') rerender();
     },
     edit: (el, id) => openItemEditor(id),
     'new-item': (el) => openItemEditor(null, el.dataset.type),
-    'delete-item'(el, id) {
-      if (!confirm('Delete this entry? It will also be removed from your events.')) return;
-      Store.deleteItem(id);
-      sheetState.dirty = true;
-      closeSheet();
-      toast('Deleted');
-    },
     'add-to-event'(el, id) {
       if (!Store.events().length) { openEventForm(null, id); return; }
       openAddToEvent(id);
@@ -1396,7 +1509,8 @@
       const ev = Store.getEvent(id);
       if (!ev) return;
       if (!ev.items.length) { closeSheet(); toast('Add content to this event first'); location.hash = `#event/${id}`; return; }
-      openLive(ev.items, Number(el.dataset.index) || 0, ev.id);
+      const from = el.closest('.run-row') ? $('strong', el) : el.closest('.hero-event') ? $('.hero-next strong') : $('.progress-next strong');
+      morph(sheet.open ? null : from, '#liveTitle', () => openLive(ev.items, Number(el.dataset.index) || 0, ev.id));
     },
     'host-list'(el, id, value) {
       const items = value === 'favs' ? Store.favs()
@@ -1405,12 +1519,6 @@
     },
     'new-event': (el, id, value) => openEventForm(null, value),
     'edit-event': (el, id) => openEventForm(id),
-    'delete-event'(el, id) {
-      if (!confirm('Delete this event? Your scripts and shayari stay in the library.')) return;
-      Store.deleteEvent(id);
-      toast('Event deleted');
-      location.hash = '#events';
-    },
     'row-menu': (el, id) => openRowMenu(id, Number(el.dataset.index)),
     'move-to'(el, id, value) { moveTo(id, Number(el.dataset.index), Number(value)); closeSheet(); rerender(); },
     'remove-from-event'(el, id) {
@@ -1492,6 +1600,7 @@
     'live-fav'() {
       const on = Store.toggleFav(shownId());
       renderLive();
+      $('#liveFav').classList.toggle('pop', on);
       toast(on ? 'Added to favourites' : 'Removed from favourites');
     },
     'live-programme': () => openProgramme(),
@@ -1538,6 +1647,8 @@
       navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
     });
   }
-  window.addEventListener('hashchange', () => route());
+  let tapped = null;   // event name just tapped: it becomes the next page's heading
+  document.addEventListener('click', (e) => { const a = e.target.closest('.event-link, .hero-link'); tapped = a && $('h2, h3', a); });
+  window.addEventListener('hashchange', () => { morph(tapped && tapped.isConnected ? tapped : null, '.event-head h1', () => route()); tapped = null; });
   route();
 })();
