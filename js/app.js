@@ -99,15 +99,14 @@
     return exit ? 'ready' : exit === '' || CALL_UPS.includes(it.category) || (it.custom && !SEGMENTS[it.category]) ? 'empty' : null;
   };
   const withExit = (entry, exit) => !exit ? entry : EXIT_HEAD.test(entry) ? `${entry}\n\n${exit}` : `${entry}\n\n# Exit\n${exit}`;
-  const exitNote = (it) => ({
-    ready: ` <span class="exit-note">${icon('check')}Exit</span>`,
-    empty: ' <span class="exit-note unwritten">Exit not written</span>'
-  })[exitState(it)] || '';
+  const exitNote = (it) => exitState(it) === 'empty' ? ' <span class="exit-note unwritten">Exit not written</span>' : '';
   const whoBadge = (ev, id) => {
     const w = whoOf(ev, id);
     return w ? `<span class="who-dot" style="--c:${colorOf(ev, w)}">${esc(w)}</span>` : '';
   };
   const kindOf = (it) => esc(it.category);
+  // "Somesh & Pooja — Sangeet" already says Sangeet
+  const typeTag = (e) => norm(e.name).includes(norm(e.type)) ? '' : `<span class="tag">${esc(e.type)}</span>`;
   const TYPE = {
     script: { label: 'Script', plural: 'Scripts', cats: [...SCRIPT_CATEGORIES, ...Object.keys(SEGMENTS)], icon: 'script' },
     shayari: { label: 'Shayari', plural: 'Shayari', cats: SHAYARI_CATEGORIES, icon: 'quote' }
@@ -354,7 +353,7 @@
     return `
       <section class="hero-event">
         <a class="hero-link" href="#event/${ev.id}">
-          <span class="tag">${esc(ev.type)}</span>
+          ${typeTag(ev)}
           <h2>${esc(ev.name)}</h2>
           <p>${[fmtDate(ev.date), ev.venue, anchorsOf(ev).join(' & ')].filter(Boolean).map(esc).join(', ')}</p>
           ${progressBar(ev)}
@@ -393,7 +392,6 @@
             <a class="cat-box" href="#shayari"><strong>Shayari</strong><small>${Store.items('shayari').length}</small></a>
             <button class="cat-box" data-action="browse-questions"><strong>Questions</strong><small>${scripts.filter(s => s.category === 'Audience Question').length}</small></button>
             <a class="cat-box" href="#events"><strong>My Events</strong><small>${events.length}</small></a>
-            <a class="cat-box" href="#favourites"><strong>Favourites</strong><small>${Store.favs().length}</small></a>
           </div>
         </section>
 
@@ -407,20 +405,14 @@
           </div>
         </section>
 
+        ${favs.length ? `
         <section class="section">
           <div class="section-head">
             <h2 class="section-title">Favourites</h2>
-            ${favs.length ? '<a class="link" href="#favourites">See all</a>' : ''}
+            <a class="link" href="#favourites">See all</a>
           </div>
-          ${favs.length ? list('homeFavs', favs, row)
-            : `<p class="hint">Tap the heart on any script or shayari to keep it close.</p>`}
-        </section>
-
-        <footer class="foot">
-          <p>Everything is saved privately on this device.</p>
-          <button class="link" data-action="reset-data">Match the latest app version</button>
-          ${Store.hasBackup() ? '<button class="link" data-action="undo-reset">Undo: bring my old data back</button>' : ''}
-        </footer>
+          ${list('homeFavs', favs, row)}
+        </section>` : ''}
       </div>`;
 
     const input = $('#homeSearch');
@@ -437,7 +429,7 @@
     const events = Store.events().filter(e => norm(e.name + ' ' + e.type + ' ' + (e.venue || '')).includes(norm(q)));
     box.innerHTML = `
       <p class="count">${plural(items.length + events.length, 'result')}</p>
-      ${events.map(e => `<a class="event-card compact" href="#event/${e.id}"><span class="tag">${esc(e.type)}</span><strong>${esc(e.name)}</strong></a>`).join('')}
+      ${events.map(e => `<a class="event-card compact" href="#event/${e.id}">${typeTag(e)}<strong>${esc(e.name)}</strong></a>`).join('')}
       ${items.length || events.length ? list('search', items)
         : emptyState('search', 'No matches', 'Try another word — a name, a mood or an event.')}`;
   }
@@ -516,7 +508,7 @@
       ${events.length ? `<div class="event-list">${events.map(e => `
         <article class="event-card">
           <a class="event-link" href="#event/${e.id}">
-            <span class="tag">${esc(e.type)}</span>
+            ${typeTag(e)}
             <h3>${esc(e.name)}</h3>
             <p>${[fmtDate(e.date), e.venue, plural(e.items.length, 'item'), anchorsOf(e).join(' & ')].filter(Boolean).map(esc).join(', ')}</p>
             ${e.items.length ? progressBar(e) : ''}
@@ -551,7 +543,7 @@
     view.innerHTML = `
       <a class="back" href="#events">${icon('left')}<span>My Events</span></a>
       <header class="event-head">
-        <span class="tag">${esc(ev.type)}</span>
+        ${typeTag(ev)}
         <h1>${esc(ev.name)}</h1>
         <p class="muted">${[fmtDate(ev.date), ev.venue].filter(Boolean).map(esc).join(', ') || 'No date set'}</p>
         ${ev.notes ? `<p class="notes">${esc(ev.notes)}</p>` : ''}
@@ -564,9 +556,9 @@
 
       ${items.length ? `
         <div class="progress-card">
-          <div class="progress-top"><strong><span data-roll="done-${ev.id}">${done.size}</span> of ${items.length} done</strong><span><span data-roll="left-${ev.id}">${items.length - done.size}</span> left</span></div>
+          <div class="progress-top"><strong><span data-roll="done-${ev.id}">${done.size}</span> of ${items.length} done</strong></div>
           <div class="progress"><span style="width:${pct}%"></span></div>
-          ${done.size < items.length ? `<p class="progress-next">Up now: <strong>${esc(items[next].title)}</strong></p>` : '<p class="progress-next">Everything is done. Great show!</p>'}
+          ${done.size < items.length ? '' : '<p class="progress-next">Everything is done. Great show!</p>'}
         </div>` : ''}
 
       <button class="btn btn-primary btn-lg btn-block" data-action="host-event" data-id="${ev.id}" data-index="${next}" ${items.length ? '' : 'disabled'}>${icon('mic')}<span>${done.size && done.size < items.length ? `Continue from #${next + 1}` : 'Start Hosting'}</span></button>
@@ -597,7 +589,7 @@
             <button class="run-main" data-action="host-event" data-id="${ev.id}" data-index="${i}">
               <span class="run-num">${i + 1}</span>
               <strong>${esc(it.title)}</strong>
-              <small>${times[i] !== undefined ? `<b class="run-time">${fmtTime(times[i])}</b> ` : ''}${kindOf(it)}${exitNote(it)}</small>
+              <small>${times[i] !== undefined ? `<b class="run-time">${fmtTime(times[i])}</b> ` : ''}${SEGMENTS[it.category] ? kindOf(it) : ''}${exitNote(it)}</small>
               ${musicOf(ev, it.id).song ? `<small class="run-song">${icon('music')} ${esc(musicOf(ev, it.id).song)}</small>` : ''}
             </button>
             ${anchorsOf(ev).length > 1 ? (() => { const w = whoOf(ev, it.id); return `<button class="who${w ? '' : ' unset'}" style="--c:${colorOf(ev, w)}" data-action="cycle-who" data-id="${ev.id}" data-value="${it.id}" aria-label="Who reads this">${w ? esc(w) : 'Who?'}</button>`; })() : ''}
@@ -1520,7 +1512,7 @@
       const ev = Store.getEvent(id);
       if (!ev) return;
       if (!ev.items.length) { closeSheet(); toast('Add content to this event first'); location.hash = `#event/${id}`; return; }
-      const from = el.closest('.run-row') ? $('strong', el) : el.closest('.hero-event') ? $('.hero-next strong') : $('.progress-next strong');
+      const from = el.closest('.run-row') ? $('strong', el) : el.closest('.hero-event') ? $('.hero-next strong') : $('.run-row.now strong');
       morph(sheet.open ? null : from, '#liveTitle', () => openLive(ev.items, Number(el.dataset.index) || 0, ev.id));
     },
     'host-list'(el, id, value) {
