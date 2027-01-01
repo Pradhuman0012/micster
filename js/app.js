@@ -341,7 +341,9 @@
     const n = new Date();
     const today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
     const ready = events.filter(e => e.items.length && (!e.date || e.date >= today));
-    return ready.filter(e => e.date).sort((a, b) => a.date.localeCompare(b.date))[0]
+    const finished = (e) => doneOf(e).size >= e.items.length;
+    return ready.filter(e => e.date).sort((a, b) => a.date.localeCompare(b.date)
+      || finished(a) - finished(b) || (a.start || '99').localeCompare(b.start || '99'))[0]   // same day: what is still to host, earliest first, no time set last
       || ready.find(e => doneOf(e).size < e.items.length) || ready[0];
   }
   const progressBar = (ev) => `<div class="progress"><span style="width:${ev.items.length ? Math.round(doneOf(ev).size / ev.items.length * 100) : 0}%"></span></div>`;

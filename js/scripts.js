@@ -849,6 +849,42 @@ Shruti: "जब हम लड़के के लिए लड़की दे�
 (गिनते जाओ)
 
 Pradhuman: "सुंदर, सुशील, संस्कारी, सहनशील, सुरीली और सर्वगुण संपन्न!"`
+  },
+  // From the family's dance list: who is dancing, no lines written yet
+  {
+    id: 'sp13', category: 'Performance Introduction', event: 'Sangeet', language: 'Hinglish', tone: 'Energetic',
+    title: 'Anu Chachi, Alka Mummy & Dimple Chachi — Group Dance',
+    content: 'Group dance: Anu Chachi, Alka Mummy, Dimple Chachi'
+  },
+  {
+    id: 'sp14', category: 'Performance Introduction', event: 'Sangeet', language: 'Hinglish', tone: 'Energetic',
+    title: 'Alka Mummy, Badi Mummy, Anu Chachi & Sharda Mummy — Group Dance',
+    content: 'Group dance: Alka Mummy, Badi Mummy, Anu Chachi, Sharda Mummy'
+  },
+  {
+    id: 'hd01', category: 'Performance Introduction', event: 'Haldi', language: 'Hinglish', tone: 'Energetic',
+    title: 'Anu Chachi & Alka Mummy — Duo Dance',
+    content: 'Secret dance: Anu Chachi, Alka Mummy (duo)'
+  },
+  {
+    id: 'hd02', category: 'Performance Introduction', event: 'Haldi', language: 'Hinglish', tone: 'Energetic',
+    title: 'Anu Chachi — Solo Dance',
+    content: 'Solo dance: Anu Chachi'
+  },
+  {
+    id: 'hd03', category: 'Performance Introduction', event: 'Haldi', language: 'Hinglish', tone: 'Energetic',
+    title: 'Alka Mummy — Solo Dance',
+    content: 'Solo dance: Alka Mummy'
+  },
+  {
+    id: 'hd04', category: 'Performance Introduction', event: 'Haldi', language: 'Hinglish', tone: 'Energetic',
+    title: 'Gattu — Solo Dance (Haldi)',
+    content: 'Solo dance: Gattu'
+  },
+  {
+    id: 'hd05', category: 'Performance Introduction', event: 'Haldi', language: 'Hinglish', tone: 'Energetic',
+    title: 'Shruti & Alka — Duo Dance',
+    content: 'Duo dance: Shruti, Alka'
   }
 ].map(s => ({ ...s, type: 'script' }));
 
@@ -856,8 +892,13 @@ Pradhuman: "सुंदर, सुशील, संस्कारी, सह�
 const EVENT_DATA = [
   {
     id: 'e-somesh-pooja', name: 'Somesh & Pooja — Sangeet', type: 'Sangeet', date: '2027-02-10', start: '19:15', venue: 'भीलवाड़ा', notes: '',
-    anchors: 'Pradhuman, Shruti', items: ['s23', 'sp06', 'sp02', 'sp03', 'sp04', 'sp05', 'sp07', 'sp08', 'sp09', 'sp10', 'sp11', 'sp12', 'sg01'],
-    assign: { s23: 'Both', sp06: 'Both', sp02: 'Pradhuman', sp03: 'Both', sp04: 'Both', sp05: 'Both', sp07: 'Both', sp08: 'Both', sp09: 'Both', sp10: 'Both', sp11: 'Both', sp12: 'Both', sg01: 'Both' }, done: []
+    anchors: 'Pradhuman, Shruti', items: ['s23', 'sp06', 'sp02', 'sp03', 'sp04', 'sp05', 'sp07', 'sp08', 'sp09', 'sp10', 'sp11', 'sp12', 'sg01', 'sp13', 'sp14'],
+    assign: { s23: 'Both', sp06: 'Both', sp02: 'Pradhuman', sp03: 'Both', sp04: 'Both', sp05: 'Both', sp07: 'Both', sp08: 'Both', sp09: 'Both', sp10: 'Both', sp11: 'Both', sp12: 'Both', sg01: 'Both', sp13: 'Both', sp14: 'Both' }, done: []
+  },
+  {
+    id: 'e-somesh-pooja-haldi', name: 'Somesh & Pooja — Haldi', type: 'Haldi', date: '2027-02-10', start: '', venue: 'भीलवाड़ा', notes: '',
+    anchors: 'Pradhuman, Shruti', items: ['hd01', 'hd02', 'hd03', 'hd04', 'hd05'],
+    assign: { hd01: 'Both', hd02: 'Both', hd03: 'Both', hd04: 'Both', hd05: 'Both' }, done: []
   }
 ];
 
