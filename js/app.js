@@ -68,11 +68,12 @@
   // Headings and spoken paragraphs of a script, in order
   const entryParas = (ev, text, who = null) => speakerBlocks(ev, text, who)
     .flatMap(b => b.head ? [b] : b.text.split(/\n\s*\n/).map(t => ({ who: b.who, text: t.trim() })));
-  // Own points win; the shipped ones apply only while the words are still the shipped words
+  // Own points win; the shipped ones stay while the script still has the same number of paragraphs, so changing a word keeps them
   function pointsOf(it) {
     if (typeof it.myPoints === 'string') return it.myPoints;
     const s = SCRIPT_DATA.find(x => x.id === it.id && x.points);
-    return s && splitExit(s.content).entry.trim() === splitExit(it.content).entry.trim() ? s.points : '';
+    const paras = (x) => entryParas(anchorEvent(), splitExit(x.content).entry.trim()).filter(b => !b.head).length;
+    return s && paras(s) === paras(it) ? s.points : '';
   }
   // Exit part: what the anchor says once the performers finish. It lives in the script text under "# Exit".
   const CALL_UPS = ['Performance Introduction', 'Couple Introduction', 'Family Introduction', 'Call on Stage'];
@@ -1217,6 +1218,7 @@
     if (!ids.length) { toast('Nothing to read yet'); return; }
     live.queue = ids;
     live.evId = evId;
+    if (!live.open) Store.setPref('points', true);   // the short version is the main one: every show starts with it
     live.interlude = null;
     live.index = Math.min(Math.max(0, index), ids.length - 1);
     closeSheet();
